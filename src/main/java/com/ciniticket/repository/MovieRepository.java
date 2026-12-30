@@ -27,7 +27,7 @@ public interface MovieRepository extends JpaRepository<Movie, Long> {
            " (m.status = com.ciniticket.enums.MovieStatus.UPCOMING AND m.releaseDate >= :today)) AND " +
            "(:languageId IS NULL OR m.language.id = :languageId) AND " +
            "(:genreId IS NULL OR g.id = :genreId) AND " +
-           "(:keyword IS NULL OR LOWER(m.title) LIKE LOWER(CONCAT('%', :keyword, '%')))")
+           "(CAST(:keyword AS string) IS NULL OR LOWER(m.title) LIKE LOWER(CONCAT('%', CAST(:keyword AS string), '%')))")
     List<Movie> filterMovies(@Param("status") MovieStatus status,
                              @Param("cityId") Long cityId,
                              @Param("languageId") Long languageId,
