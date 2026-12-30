@@ -9,13 +9,13 @@
                 <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white">
                     <div class="d-flex justify-content-between align-items-center mb-4">
                         <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-display text-primary me-2"></i>Edit Screen &amp; Seat Numbers</h4>
-                        <a th:href="@{'/vendor/screens?theatreId=' + ${screen.theatre.id}}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Back to List</a>
+                        <a th:href="${backUrl != null ? backUrl : '/vendor/screens?theatreId=' + screen.theatre.id}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Back to List</a>
                     </div>
                     <div class="alert alert-info py-2 small mb-4 rounded-3">
                         <i class="bi bi-info-circle me-1"></i> Seats will be regenerated with the new rows, columns and starting seat number. Tier prices/colors are kept. Screens with shows cannot be changed, to protect bookings.
                     </div>
                     <div class="alert alert-danger py-2 small" th:if="${errorMessage}" th:text="${errorMessage}"></div>
-                    <form th:action="@{'/vendor/screens/' + ${screen.id} + '/edit-layout'}" th:object="${screenDto}" method="post">
+                    <form th:action="${formAction != null ? formAction : '/vendor/screens/' + screen.id + '/edit-layout'}" th:object="${screenDto}" method="post">
                         <input type="hidden" th:field="*{theatreId}">
                         <div class="row g-2 mb-3">
                             <div class="col-md-7">

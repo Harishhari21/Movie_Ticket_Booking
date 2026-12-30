@@ -125,6 +125,7 @@
                             <th>City & Location</th>
                             <th>Screens</th>
                             <th>Status</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -135,9 +136,26 @@
                             <td>
                                 <span class="badge" th:classappend="${t.active} ? 'bg-success' : 'bg-secondary'" th:text="${t.active} ? 'ACTIVE' : 'INACTIVE'">ACTIVE</span>
                             </td>
+                            <td>
+                                <div th:each="s : ${t.screens}" class="d-flex align-items-center gap-1 mb-1">
+                                    <span class="small fw-semibold" th:text="${s.screenName}">Screen</span>
+                                    <a th:href="@{'/admin/vendors/' + ${vendor.id} + '/screens/' + ${s.id} + '/edit-layout'}"
+                                       class="btn btn-outline-secondary btn-sm rounded-pill px-2">Edit Seats</a>
+                                    <form th:action="@{'/admin/vendors/' + ${vendor.id} + '/screens/' + ${s.id} + '/delete'}" method="post"
+                                          th:attr="onsubmit='return confirm(\'Delete screen ' + ${s.screenName} + '? This cannot be undone.\');'">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-2">Delete Screen</button>
+                                    </form>
+                                </div>
+                                <form th:action="@{'/admin/vendors/' + ${vendor.id} + '/theatres/' + ${t.id} + '/delete'}" method="post"
+                                      th:attr="onsubmit='return confirm(\'Delete theatre ' + ${t.theatreName} + ' and all its screens? This cannot be undone.\');'">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-2">
+                                        <i class="bi bi-trash me-1"></i>Delete Theatre
+                                    </button>
+                                </form>
+                            </td>
                         </tr>
                         <tr th:if="${theatres.isEmpty()}">
-                            <td colspan="4" class="text-center text-muted py-4">No theatres registered by this vendor yet.</td>
+                            <td colspan="5" class="text-center text-muted py-4">No theatres registered by this vendor yet.</td>
                         </tr>
                     </tbody>
                 </table>
