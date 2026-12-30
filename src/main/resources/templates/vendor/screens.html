@@ -15,6 +15,9 @@
             </a>
         </div>
 
+        <div class="alert alert-danger py-2" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+        <div class="alert alert-success py-2" th:if="${successMessage}" th:text="${successMessage}"></div>
+
         <!-- Filter by Theatre -->
         <div class="card border-0 shadow-sm p-3 mb-4 rounded-4 bg-white" th:if="${!theatres.isEmpty()}">
             <form th:action="@{/vendor/screens}" method="get" class="d-flex align-items-center gap-3">
@@ -57,6 +60,15 @@
                         <a th:href="@{'/vendor/screens/' + ${s.id} + '/layout'}" class="btn btn-outline-primary btn-sm rounded-pill w-100">
                             <i class="bi bi-grid-3x3 me-1"></i> View Visual Seat Layout
                         </a>
+                        <a th:href="@{'/vendor/screens/' + ${s.id} + '/edit-layout'}" class="btn btn-outline-secondary btn-sm rounded-pill w-100">
+                            <i class="bi bi-pencil-square me-1"></i> Edit Seat Numbers / Layout
+                        </a>
+                        <form th:action="@{'/vendor/screens/' + ${s.id} + '/delete'}" method="post"
+                              th:attr="onsubmit='return confirm(\'Delete screen ' + ${s.screenName} + '? This cannot be undone.\');'">
+                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill w-100">
+                                <i class="bi bi-trash me-1"></i> Delete Screen
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>

@@ -15,6 +15,7 @@ public interface TheatreService {
     List<Theatre> getActiveTheatresByCity(Long cityId);
     List<Theatre> getAllTheatres();
     void toggleTheatreStatus(Long theatreId, Long vendorId);
+    void deleteTheatre(Long theatreId, Long vendorId);
 
     // Seat Category Management
     SeatCategory addSeatCategory(Long vendorId, SeatCategoryDto categoryDto);

@@ -13,6 +13,8 @@ import java.util.List;
 @Repository
 public interface ShowRepository extends JpaRepository<Show, Long> {
     List<Show> findByScreenTheatreVendorId(Long vendorId);
+    long countByScreenId(Long screenId);
+    long countByTheatreId(Long theatreId);
     List<Show> findByScreenTheatreVendorIdOrderByIdDesc(Long vendorId);
     List<Show> findAllByOrderByShowDateDescStartTimeDesc();
     List<Show> findByMovieIdAndTheatreCityIdAndShowDateAndActiveTrue(Long movieId, Long cityId, LocalDate showDate);

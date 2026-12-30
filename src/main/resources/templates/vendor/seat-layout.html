@@ -18,9 +18,15 @@
                 <a th:href="@{'/vendor/screens/' + ${screen.id} + '/categories'}" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-semibold">
                     <i class="bi bi-palette me-1"></i> Edit Colors, Prices &amp; Rows
                 </a>
+                <a th:href="@{'/vendor/screens/' + ${screen.id} + '/edit-layout'}" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold">
+                    <i class="bi bi-pencil-square me-1"></i> Edit Seat Numbers / Layout
+                </a>
                 <a th:href="@{/vendor/screens}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Back to Screens</a>
             </div>
         </div>
+
+        <div class="alert alert-danger py-2" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+        <div class="alert alert-success py-2" th:if="${successMessage}" th:text="${successMessage}"></div>
 
         <div class="card border-0 shadow-sm p-2 p-md-4 rounded-4 bg-white text-center">
             <!-- Screen Screen Visual -->

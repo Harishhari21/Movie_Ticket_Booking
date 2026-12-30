@@ -20,4 +20,6 @@ public interface ScreenService {
     void autoDistributeRowCategories(Long screenId, Long vendorId);
     void updateSeatCategoryMappings(Long screenId, Long vendorId, Map<String, Long> rowCategoryMapping);
     void toggleScreenStatus(Long screenId, Long vendorId);
+    Screen updateScreenLayout(Long screenId, Long vendorId, ScreenDto screenDto);
+    void deleteScreen(Long screenId, Long vendorId);
 }

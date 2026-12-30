@@ -2,6 +2,7 @@ package com.ciniticket.repository;
 
 import com.ciniticket.entity.Seat;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -19,4 +20,12 @@ public interface SeatRepository extends JpaRepository<Seat, Long> {
 
     Optional<Seat> findByScreenIdAndSeatNumber(Long screenId, String seatNumber);
     long countByScreenIdAndCategoryId(Long screenId, Long categoryId);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("DELETE FROM Seat s WHERE s.screen.id = :screenId")
+    int deleteByScreenId(@Param("screenId") Long screenId);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("DELETE FROM Seat s WHERE s.screen.theatre.id = :theatreId")
+    int deleteByTheatreId(@Param("theatreId") Long theatreId);
 }

@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import lombok.*;
 
 import java.util.Map;
@@ -36,6 +37,13 @@ public class ScreenDto {
 
     @NotNull(message = "Screen type is required")
     private ScreenType screenType;
+
+    @Pattern(regexp = "^[A-Za-z]{1,2}$", message = "Starting row must be 1-2 letters, e.g. A or AA")
+    private String startingRowLabel;
+
+    @Min(value = 1, message = "Starting seat number must be at least 1")
+    @Max(value = 100, message = "Starting seat number can be at most 100")
+    private Integer startingColumnNumber;
 
     // Row category mapping (e.g. "A" -> categoryId, "B" -> categoryId)
     private Map<String, Long> rowCategoryMapping;

@@ -192,6 +192,24 @@ public class VendorTheatreController {
         return "redirect:/vendor/theatres/" + theatreId + "/categories";
     }
 
+    @PostMapping("/{id}/delete")
+    public String deleteTheatre(@PathVariable("id") Long theatreId, HttpSession session, RedirectAttributes redirectAttributes) {
+        UserSessionDto userSession = (UserSessionDto) session.getAttribute(AuthInterceptor.SESSION_USER_KEY);
+        Long vendorId = resolveVendorId(userSession);
+        if (vendorId == null) {
+            session.invalidate();
+            return "redirect:/login?error=session_expired";
+        }
+        try {
+            String name = theatreService.getTheatreById(theatreId).getTheatreName();
+            theatreService.deleteTheatre(theatreId, vendorId);
+            redirectAttributes.addFlashAttribute("successMessage", "Theatre '" + name + "' deleted successfully.");
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/vendor/theatres";
+    }
+
     @PostMapping("/{id}/toggle-status")
     public String toggleStatus(@PathVariable("id") Long theatreId, HttpSession session, RedirectAttributes redirectAttributes) {
         UserSessionDto userSession = (UserSessionDto) session.getAttribute(AuthInterceptor.SESSION_USER_KEY);

@@ -10,6 +10,7 @@ import com.ciniticket.exception.ScreenNotFoundException;
 import com.ciniticket.repository.ScreenRepository;
 import com.ciniticket.repository.SeatCategoryRepository;
 import com.ciniticket.repository.SeatRepository;
+import com.ciniticket.repository.ShowRepository;
 import com.ciniticket.repository.ShowSeatRepository;
 import com.ciniticket.service.ScreenService;
 import com.ciniticket.service.TheatreService;
@@ -40,6 +41,9 @@ public class ScreenServiceImpl implements ScreenService {
     @Autowired
     private TheatreService theatreService;
 
+    @Autowired
+    private ShowRepository showRepository;
+
     @Override
     public Screen addScreen(Long vendorId, ScreenDto dto) {
         theatreService.validateTheatreOwnership(dto.getTheatreId(), vendorId);
@@ -60,7 +64,7 @@ public class ScreenServiceImpl implements ScreenService {
         Screen savedScreen = screenRepository.save(screen);
 
         // Automatically generate physical seats for the screen
-        generateSeatsForScreen(savedScreen, dto.getRowCategoryMapping());
+        generateSeatsForScreen(savedScreen, dto.getRowCategoryMapping(), dto.getStartingRowLabel(), dto.getStartingColumnNumber());
 
         return savedScreen;
     }
@@ -121,14 +125,28 @@ public class ScreenServiceImpl implements ScreenService {
     }
 
     private static String toRowLabel(int rowIndex) {
-        if (rowIndex < 26) {
-            return String.valueOf((char) ('A' + rowIndex));
-        }
-        int extra = rowIndex - 26; // 26 -> AA, 27 -> AB ... 49 -> AX
-        return "A" + (char) ('A' + extra);
+        // A..Z, AA..AZ, BA.. (same as before for the first 52 rows)
+        StringBuilder sb = new StringBuilder();
+        int n = rowIndex;
+        do {
+            sb.insert(0, (char) ('A' + (n % 26)));
+            n = n / 26 - 1;
+        } while (n >= 0);
+        return sb.toString();
     }
 
-    private void generateSeatsForScreen(Screen screen, Map<String, Long> rowCategoryMapping) {
+    static int rowLabelToIndex(String label) {
+        if (label == null || label.isBlank()) return 0;
+        String s = label.trim().toUpperCase();
+        if (!s.matches("[A-Z]{1,2}")) {
+            throw new IllegalArgumentException("Starting row must be 1-2 letters, e.g. A or AA.");
+        }
+        int value = 0;
+        for (char c : s.toCharArray()) value = value * 26 + (c - 'A' + 1);
+        return value - 1;
+    }
+
+    private void generateSeatsForScreen(Screen screen, Map<String, Long> rowCategoryMapping, String startingRowLabel, Integer startingColumnNumber) {
         List<SeatCategory> categories = ensureScreenCategories(screen);
         if (categories.isEmpty()) {
             throw new IllegalStateException("Theatre must have at least one seat category before adding a screen.");
@@ -137,8 +155,10 @@ public class ScreenServiceImpl implements ScreenService {
         SeatCategory defaultCategory = categories.get(0);
         List<Seat> seatsToSave = new ArrayList<>();
 
+        int startRow = rowLabelToIndex(startingRowLabel);
+        int startCol = (startingColumnNumber == null || startingColumnNumber < 1) ? 1 : startingColumnNumber;
         for (int r = 0; r < screen.getTotalRows(); r++) {
-            String rowLabel = toRowLabel(r);
+            String rowLabel = toRowLabel(startRow + r);
 
             // Determine category for this row
             SeatCategory assignedCategory = defaultCategory;
@@ -154,7 +174,7 @@ public class ScreenServiceImpl implements ScreenService {
                 assignedCategory = categories.get(catIndex);
             }
 
-            for (int col = 1; col <= screen.getTotalColumns(); col++) {
+            for (int col = startCol; col < startCol + screen.getTotalColumns(); col++) {
                 String seatNumber = rowLabel + col;
                 Seat seat = Seat.builder()
                         .screen(screen)
@@ -308,5 +328,65 @@ public class ScreenServiceImpl implements ScreenService {
         theatreService.validateTheatreOwnership(screen.getTheatre().getId(), vendorId);
         screen.setActive(!screen.isActive());
         screenRepository.save(screen);
+    }
+
+    @Override
+    public Screen updateScreenLayout(Long screenId, Long vendorId, ScreenDto dto) {
+        Screen screen = getScreenById(screenId);
+        theatreService.validateTheatreOwnership(screen.getTheatre().getId(), vendorId);
+        long shows = showRepository.countByScreenId(screenId);
+        if (shows > 0) {
+            throw new IllegalStateException("Cannot change seat layout for '" + screen.getScreenName()
+                    + "' because it has " + shows + " show(s). Delete/cancel those shows first so existing bookings are not affected.");
+        }
+        if (dto.getScreenName() != null && !dto.getScreenName().isBlank()
+                && screenRepository.existsByTheatreIdAndScreenNameIgnoreCaseAndIdNot(
+                        screen.getTheatre().getId(), dto.getScreenName().trim(), screenId)) {
+            throw new IllegalArgumentException("Another screen with this name already exists in this theatre.");
+        }
+        // Validate starting row early, before touching existing seats.
+        int startRow = rowLabelToIndex(dto.getStartingRowLabel());
+        if (startRow + dto.getTotalRows() > 52) {
+            throw new IllegalArgumentException("Rows go beyond AZ. Reduce rows or choose an earlier starting row.");
+        }
+        ensureScreenCategories(screen);
+        // Preserve tier per row position (front row stays front-row tier, etc.)
+        List<Seat> oldSeats = seatRepository.findByScreenIdOrderByRowLabelAscColumnNumberAsc(screenId);
+        List<Long> categoryByRowPosition = new ArrayList<>();
+        String lastRow = null;
+        for (Seat seat : oldSeats) {
+            if (!seat.getRowLabel().equals(lastRow)) {
+                categoryByRowPosition.add(seat.getCategory().getId());
+                lastRow = seat.getRowLabel();
+            }
+        }
+        Map<String, Long> mapping = new HashMap<>();
+        for (int r = 0; r < dto.getTotalRows() && r < categoryByRowPosition.size(); r++) {
+            mapping.put(toRowLabel(startRow + r), categoryByRowPosition.get(r));
+        }
+        seatRepository.deleteByScreenId(screenId);
+        Screen fresh = getScreenById(screenId);
+        if (dto.getScreenName() != null && !dto.getScreenName().isBlank()) fresh.setScreenName(dto.getScreenName().trim());
+        if (dto.getScreenType() != null) fresh.setScreenType(dto.getScreenType());
+        fresh.setTotalRows(dto.getTotalRows());
+        fresh.setTotalColumns(dto.getTotalColumns());
+        fresh.setTotalSeats(dto.getTotalRows() * dto.getTotalColumns());
+        Screen saved = screenRepository.saveAndFlush(fresh);
+        generateSeatsForScreen(saved, mapping, dto.getStartingRowLabel(), dto.getStartingColumnNumber());
+        return saved;
+    }
+
+    @Override
+    public void deleteScreen(Long screenId, Long vendorId) {
+        Screen screen = getScreenById(screenId);
+        theatreService.validateTheatreOwnership(screen.getTheatre().getId(), vendorId);
+        long shows = showRepository.countByScreenId(screenId);
+        if (shows > 0) {
+            throw new IllegalStateException("Cannot delete screen '" + screen.getScreenName()
+                    + "' because it has " + shows + " show(s). Delete/cancel those shows first so booking history is not lost.");
+        }
+        seatRepository.deleteByScreenId(screenId);
+        seatCategoryRepository.deleteByScreenId(screenId);
+        screenRepository.deleteById(screenId);
     }
 }

@@ -164,6 +164,71 @@ public class VendorScreenController {
         return "vendor/seat-layout";
     }
 
+    @GetMapping("/{id}/edit-layout")
+    public String showEditLayoutForm(@PathVariable("id") Long screenId, HttpSession session, Model model) {
+        UserSessionDto userSession = (UserSessionDto) session.getAttribute(AuthInterceptor.SESSION_USER_KEY);
+        if (userSession == null) return "redirect:/login?error=session_expired";
+        Long vendorId = resolveVendorId(userSession);
+        Screen screen = screenService.getScreenById(screenId);
+        theatreService.validateTheatreOwnership(screen.getTheatre().getId(), vendorId);
+        List<Seat> seats = screenService.getSeatsByScreen(screenId);
+        String startRow = seats.isEmpty() ? "A" : seats.get(0).getRowLabel();
+        int startCol = seats.stream().mapToInt(Seat::getColumnNumber).min().orElse(1);
+        ScreenDto screenDto = ScreenDto.builder()
+                .id(screen.getId()).theatreId(screen.getTheatre().getId())
+                .screenName(screen.getScreenName()).totalRows(screen.getTotalRows())
+                .totalColumns(screen.getTotalColumns()).screenType(screen.getScreenType())
+                .startingRowLabel(startRow).startingColumnNumber(startCol).build();
+        model.addAttribute("screen", screen);
+        model.addAttribute("screenDto", screenDto);
+        model.addAttribute("screenTypes", ScreenType.values());
+        return "vendor/edit-screen";
+    }
+
+    @PostMapping("/{id}/edit-layout")
+    public String processEditLayout(@PathVariable("id") Long screenId,
+                                    @Valid @ModelAttribute("screenDto") ScreenDto screenDto,
+                                    BindingResult bindingResult, HttpSession session, Model model,
+                                    RedirectAttributes redirectAttributes) {
+        UserSessionDto userSession = (UserSessionDto) session.getAttribute(AuthInterceptor.SESSION_USER_KEY);
+        if (userSession == null) return "redirect:/login?error=session_expired";
+        Long vendorId = resolveVendorId(userSession);
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("screen", screenService.getScreenById(screenId));
+            model.addAttribute("screenTypes", ScreenType.values());
+            return "vendor/edit-screen";
+        }
+        try {
+            Screen screen = screenService.updateScreenLayout(screenId, vendorId, screenDto);
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Screen '" + screen.getScreenName() + "' layout updated: " + screen.getTotalSeats() + " seats.");
+            return "redirect:/vendor/screens/" + screenId + "/layout";
+        } catch (Exception ex) {
+            model.addAttribute("errorMessage", ex.getMessage());
+            model.addAttribute("screen", screenService.getScreenById(screenId));
+            model.addAttribute("screenTypes", ScreenType.values());
+            return "vendor/edit-screen";
+        }
+    }
+
+    @PostMapping("/{id}/delete")
+    public String deleteScreen(@PathVariable("id") Long screenId, HttpSession session, RedirectAttributes redirectAttributes) {
+        UserSessionDto userSession = (UserSessionDto) session.getAttribute(AuthInterceptor.SESSION_USER_KEY);
+        if (userSession == null) return "redirect:/login?error=session_expired";
+        Long vendorId = resolveVendorId(userSession);
+        Long theatreId = null;
+        try {
+            Screen screen = screenService.getScreenById(screenId);
+            theatreId = screen.getTheatre().getId();
+            String name = screen.getScreenName();
+            screenService.deleteScreen(screenId, vendorId);
+            redirectAttributes.addFlashAttribute("successMessage", "Screen '" + name + "' deleted successfully.");
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return theatreId != null ? "redirect:/vendor/screens?theatreId=" + theatreId : "redirect:/vendor/screens";
+    }
+
     @GetMapping("/{id}/categories")
     public String manageScreenCategories(@PathVariable("id") Long screenId, HttpSession session, Model model) {
         UserSessionDto userSession = (UserSessionDto) session.getAttribute(AuthInterceptor.SESSION_USER_KEY);

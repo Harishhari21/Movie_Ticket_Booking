@@ -9,7 +9,10 @@ import com.ciniticket.entity.Vendor;
 import com.ciniticket.exception.TheatreNotFoundException;
 import com.ciniticket.exception.UnauthorizedAccessException;
 import com.ciniticket.repository.CityRepository;
+import com.ciniticket.repository.ScreenRepository;
 import com.ciniticket.repository.SeatCategoryRepository;
+import com.ciniticket.repository.SeatRepository;
+import com.ciniticket.repository.ShowRepository;
 import com.ciniticket.repository.TheatreRepository;
 import com.ciniticket.service.TheatreService;
 import com.ciniticket.service.VendorService;
@@ -36,6 +39,15 @@ public class TheatreServiceImpl implements TheatreService {
 
     @Autowired
     private VendorService vendorService;
+
+    @Autowired
+    private ScreenRepository screenRepository;
+
+    @Autowired
+    private SeatRepository seatRepository;
+
+    @Autowired
+    private ShowRepository showRepository;
 
     @Override
     public Theatre addTheatre(Long vendorId, TheatreDto dto) {
@@ -146,6 +158,23 @@ public class TheatreServiceImpl implements TheatreService {
         Theatre theatre = getTheatreById(theatreId);
         theatre.setActive(!theatre.isActive());
         theatreRepository.save(theatre);
+    }
+
+    @Override
+    public void deleteTheatre(Long theatreId, Long vendorId) {
+        validateTheatreOwnership(theatreId, vendorId);
+        Theatre theatre = getTheatreById(theatreId);
+        long shows = showRepository.countByTheatreId(theatreId);
+        if (shows > 0) {
+            throw new IllegalStateException("Cannot delete theatre '" + theatre.getTheatreName()
+                    + "' because it has " + shows + " show(s). Delete/cancel those shows first so booking history is not lost.");
+        }
+        // FK-safe order: seats -> seat categories (screen + theatre) -> screens -> theatre.
+        // Bulk deletes avoid cascade surprises; shows guard above protects bookings/show-seats.
+        seatRepository.deleteByTheatreId(theatreId);
+        seatCategoryRepository.deleteByTheatreId(theatreId);
+        screenRepository.deleteByTheatreId(theatreId);
+        theatreRepository.deleteById(theatreId);
     }
 
     public static String resolveCategoryColor(String categoryName, String customColor) {
