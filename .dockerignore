@@ -1,0 +1,8 @@
+target/
+.git/
+uploads/
+data/
+logs/
+.env
+.idea/
+*.md

@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,6 +41,9 @@ public class DataSeeder implements ApplicationRunner {
     private final PaymentRepository paymentRepository;
     private final TicketRepository ticketRepository;
 
+    @Value("${app.demo-password:}")
+    private String demoPassword;
+
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
@@ -55,7 +59,10 @@ public class DataSeeder implements ApplicationRunner {
         Role vendorRole = roleRepository.save(Role.builder().name(RoleName.ROLE_VENDOR).build());
         Role userRole = roleRepository.save(Role.builder().name(RoleName.ROLE_USER).build());
 
-        String defaultPassHash = PasswordEncoderUtil.encode("password123");
+        String defaultPassHash = PasswordEncoderUtil.encode(
+                demoPassword == null || demoPassword.isBlank()
+                        ? java.util.UUID.randomUUID().toString()
+                        : demoPassword);
 
         // 2. Users
         User adminUser = userRepository.save(User.builder()
@@ -451,6 +458,6 @@ public class DataSeeder implements ApplicationRunner {
                     .build());
         }
 
-        log.info("DataSeeder completed successfully! Port 8085 is ready for live access.");
+        log.info("DataSeeder completed successfully!");
     }
 }

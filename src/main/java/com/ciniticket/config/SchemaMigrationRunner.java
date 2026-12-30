@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * Ensures Oracle schema stays compatible with per-screen seat categories
+ * Ensures schema stays compatible (Oracle dictionary checks are skipped on PostgreSQL/H2) with per-screen seat categories
  * even when Hibernate ddl-auto=update cannot drop legacy unique constraints.
  */
 @Slf4j
@@ -42,7 +42,7 @@ public class SchemaMigrationRunner implements ApplicationRunner {
                     WHERE ss.show_id IN (
                         SELECT sh.show_id
                         FROM SHOWS sh
-                        WHERE sh.is_active = 1
+                        WHERE sh.is_active = TRUE
                           AND sh.start_time >= CURRENT_TIMESTAMP
                     )
                       AND ss.seat_status IN ('AVAILABLE', 'BLOCKED')

@@ -9,6 +9,7 @@ import com.ciniticket.service.MasterDataService;
 import com.ciniticket.service.MovieService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -33,6 +34,9 @@ public class AdminMovieController {
 
     @Autowired
     private MasterDataService masterDataService;
+
+    @Value("${app.upload-dir:uploads}")
+    private String uploadDir;
 
     @GetMapping
     public String listMovies(Model model) {
@@ -153,7 +157,7 @@ public class AdminMovieController {
             return null;
         }
         try {
-            String uploadDir = "uploads/posters";
+            String uploadDir = this.uploadDir + "/posters";
             Path uploadPath = Paths.get(uploadDir);
             if (!Files.exists(uploadPath)) {
                 Files.createDirectories(uploadPath);

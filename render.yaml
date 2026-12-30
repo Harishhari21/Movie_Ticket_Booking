@@ -1,0 +1,21 @@
+# Render Blueprint - free Docker web service.
+# Create the Neon database first, then set the three SPRING_DATASOURCE_* values
+# in the Render dashboard (sync: false = Render prompts for them, no values in git).
+services:
+  - type: web
+    name: movie-ticket-booking
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: DEMO_ACCOUNT_PASSWORD
+        sync: false

@@ -1,13 +1,24 @@
+# Maven / Java
 target/
+*.class
+*.jar
+*.war
+# Runtime data & logs
+data/
 logs/
 *.log
-data/
 uploads/
+# Secrets / local env
 .env
-*.class
+.env.*
+!.env.example
+# IDE / OS
 .idea/
+*.iml
 .metadata/
 .settings/
 .project
 .classpath
 .factorypath
+.vscode/
+.DS_Store

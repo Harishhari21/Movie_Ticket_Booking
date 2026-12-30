@@ -8,7 +8,7 @@ INSERT INTO ROLES (role_id, role_name) VALUES (2, 'ROLE_VENDOR');
 INSERT INTO ROLES (role_id, role_name) VALUES (3, 'ROLE_USER');
 
 -- 2. USERS (BCrypt hash for 'admin123', 'vendor123', 'user123')
--- Password for all seed users is 'password123' ($2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG)
+-- Password for all seed users is '<DEMO_ACCOUNT_PASSWORD>' ($2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG)
 INSERT INTO USERS (user_id, full_name, email, password_hash, phone_number, city_name, is_active, is_blocked, created_at)
 VALUES (1, 'System Administrator', 'admin@ciniticket.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', '9876543210', 'Hyderabad', 1, 0, CURRENT_TIMESTAMP);
 
