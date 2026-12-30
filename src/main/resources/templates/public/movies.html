@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('Explore Movies')}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main class="container py-4 my-3">
+        <!-- Filter Header -->
+        <div class="card border-0 shadow-sm p-4 mb-4 rounded-4 bg-white">
+            <form th:action="@{/movies}" method="get" class="row g-3 align-items-end">
+                <div class="col-6 col-md-2">
+                    <label class="form-label small fw-bold text-muted">Status</label>
+                    <select name="status" class="form-select" onchange="this.form.submit()">
+                        <option value="">All Active</option>
+                        <option value="NOW_SHOWING" th:selected="${selectedStatus?.name() == 'NOW_SHOWING'}">Now Showing</option>
+                        <option value="UPCOMING" th:selected="${selectedStatus?.name() == 'UPCOMING'}">Upcoming</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small fw-bold text-muted">City</label>
+                    <select name="cityId" class="form-select" onchange="this.form.submit()">
+                        <option value="0" th:selected="${selectedCityId == null}">All Cities</option>
+                        <option th:each="city : ${cities}" th:value="${city.id}" th:text="${city.cityName}"
+                                th:selected="${selectedCityId == city.id}">City</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small fw-bold text-muted">Language</label>
+                    <select name="languageId" class="form-select" onchange="this.form.submit()">
+                        <option value="">All Languages</option>
+                        <option th:each="lang : ${languages}" th:value="${lang.id}" th:text="${lang.languageName}" 
+                                th:selected="${selectedLanguageId == lang.id}">Language</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small fw-bold text-muted">Genre</label>
+                    <select name="genreId" class="form-select" onchange="this.form.submit()">
+                        <option value="">All Genres</option>
+                        <option th:each="genre : ${genres}" th:value="${genre.id}" th:text="${genre.genreName}" 
+                                th:selected="${selectedGenreId == genre.id}">Genre</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label small fw-bold text-muted">Search Title</label>
+                    <div class="input-group">
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Search...">
+                        <button class="btn btn-danger" type="submit"><i class="bi bi-search"></i></button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Movie Results Grid -->
+        <div class="row g-4">
+            <div class="col-6 col-md-4 col-lg-3" th:each="movie : ${movies}">
+                <div class="movie-card">
+                    <div class="movie-poster-wrapper">
+                        <img th:src="${movie.posterUrl != null ? movie.posterUrl : 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=600&q=80'}" 
+                             th:alt="${movie.title}" class="movie-poster">
+                        <span class="movie-certificate" th:text="${movie.certificate}">UA</span>
+                    </div>
+                    <div class="movie-card-body">
+                        <div>
+                            <h5 class="movie-title" th:text="${movie.title}">Movie Title</h5>
+                            <div class="movie-meta">
+                                <span class="badge bg-light text-dark border me-1" th:text="${movie.language.languageName}">Language</span>
+                                <span th:text="${movie.durationMinutes} + 'm'">120m</span>
+                                <span class="text-primary fw-semibold d-block mt-1" th:if="${movie.status.name() == 'UPCOMING'}"
+                                      th:text="'Releasing ' + ${#temporals.format(movie.releaseDate, 'dd MMM yyyy')}">Releasing</span>
+                            </div>
+                            <div class="small text-muted mb-3 text-truncate" th:if="${!movie.genres.isEmpty()}">
+                                <span th:each="g, iter : ${movie.genres}" th:text="${g.genreName} + (${!iter.last} ? ', ' : '')">Action</span>
+                            </div>
+                        </div>
+                        <a th:href="@{'/movie/' + ${movie.id}}" class="btn btn-danger w-100 rounded-pill fw-bold"
+                           th:if="${movie.status.name() == 'NOW_SHOWING'}">
+                            <i class="bi bi-ticket-perforated me-1"></i> Book Now
+                        </a>
+                        <a th:href="@{'/movie/' + ${movie.id}}" class="btn btn-outline-danger w-100 rounded-pill fw-bold"
+                           th:if="${movie.status.name() == 'UPCOMING' and advanceBookingMovieIds != null and advanceBookingMovieIds.contains(movie.id)}">
+                            <i class="bi bi-ticket-perforated me-1"></i> Book Advance
+                        </a>
+                        <a th:href="@{'/movie/' + ${movie.id}}" class="btn btn-outline-secondary w-100 rounded-pill fw-semibold"
+                           th:if="${movie.status.name() == 'UPCOMING' and (advanceBookingMovieIds == null or !advanceBookingMovieIds.contains(movie.id))}">
+                            <i class="bi bi-info-circle me-1"></i> Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12" th:if="${#lists.isEmpty(movies)}">
+                <div class="alert alert-light text-center py-5 border shadow-sm rounded-4">
+                    <i class="bi bi-search text-muted display-4 d-block mb-3"></i>
+                    <h5>No movies found matching your filters</h5>
+                    <p class="text-muted">Try clearing your filters or searching with a different keyword.</p>
+                    <a th:href="@{/movies}" class="btn btn-outline-danger btn-sm rounded-pill px-3">Reset All Filters</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+</body>
+</html>

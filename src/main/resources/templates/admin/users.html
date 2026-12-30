@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('User Accounts - Admin')}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main class="container py-4 my-3">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1 text-dark"><i class="bi bi-people text-primary me-2"></i>Customer Accounts</h3>
+                <p class="text-muted small mb-0">Manage customer accounts, block/unblock users, and monitor memberships</p>
+            </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="card border-0 shadow-sm p-3 mb-4 rounded-4 bg-white">
+            <form th:action="@{/admin/users}" method="get" class="row g-2 align-items-center">
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Search by name or email...">
+                        <button class="btn btn-dark" type="submit"><i class="bi bi-search"></i> Search</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Alerts -->
+        <div class="alert alert-success py-2" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+        <!-- Users Table -->
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Customer Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>City</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="u : ${users}">
+                            <td class="fw-bold text-dark" th:text="${u.fullName}">Rahul Sharma</td>
+                            <td th:text="${u.email}">rahul@gmail.com</td>
+                            <td th:text="${u.phoneNumber}">9876543210</td>
+                            <td><span class="badge bg-light text-dark border" th:text="${u.cityName != null ? u.cityName : 'N/A'}">Hyderabad</span></td>
+                            <td>
+                                <span class="badge bg-danger" th:if="${u.blocked}">BLOCKED</span>
+                                <span class="badge bg-success" th:if="${!u.blocked and u.active}">ACTIVE</span>
+                                <span class="badge bg-secondary" th:if="${!u.active}">INACTIVE</span>
+                            </td>
+                            <td class="text-end">
+                                <form th:if="${!u.blocked}" th:action="@{'/admin/users/' + ${u.id} + '/toggle-block'}" method="post" class="d-inline">
+                                    <input type="hidden" name="blocked" value="true">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill">Block</button>
+                                </form>
+                                <form th:if="${u.blocked}" th:action="@{'/admin/users/' + ${u.id} + '/toggle-block'}" method="post" class="d-inline">
+                                    <input type="hidden" name="blocked" value="false">
+                                    <button type="submit" class="btn btn-outline-success btn-sm rounded-pill">Unblock</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+</body>
+</html>

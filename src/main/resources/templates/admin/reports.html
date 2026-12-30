@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('Financial Reports - Admin')}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main class="container py-4 my-3">
+        <!-- Header & Actions -->
+        <div class="card border-0 shadow-sm p-4 mb-4 rounded-4 bg-white">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                <div>
+                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 mb-1">
+                        <i class="bi bi-pie-chart-fill me-1"></i> REVENUE SPLIT: THEATRE 60% &bull; MOVIES (ADMIN) 40%
+                    </span>
+                    <h3 class="fw-bold mb-0 text-dark"><i class="bi bi-graph-up text-success me-2"></i>Financial Reports</h3>
+                    <p class="text-muted small mb-0">Platform-wide ticket sales, 60% / 40% share distribution, and booking audit trail</p>
+                </div>
+                <div class="d-flex gap-2 no-print">
+                    <a th:href="@{/admin/reports/export(startDate=${startDate}, endDate=${endDate})}"
+                       class="btn btn-success btn-sm rounded-pill px-3 fw-semibold">
+                        <i class="bi bi-download me-1"></i> Export CSV
+                    </a>
+                    <button onclick="window.print()" class="btn btn-outline-dark btn-sm rounded-pill px-3">
+                        <i class="bi bi-printer me-1"></i> Print
+                    </button>
+                </div>
+            </div>
+
+            <!-- Date Range Filter (Left to Right) -->
+            <form th:action="@{/admin/reports}" method="get" class="row g-2 align-items-end no-print">
+                <div class="col-sm-4 col-md-3">
+                    <label class="form-label small fw-bold text-muted mb-1">From Date</label>
+                    <input type="date" name="startDate" th:value="${startDate}" class="form-control form-control-sm">
+                </div>
+                <div class="col-sm-4 col-md-3">
+                    <label class="form-label small fw-bold text-muted mb-1">To Date</label>
+                    <input type="date" name="endDate" th:value="${endDate}" class="form-control form-control-sm">
+                </div>
+                <div class="col-sm-4 col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-danger btn-sm px-3"><i class="bi bi-funnel me-1"></i> Apply</button>
+                    <a th:href="@{/admin/reports}" class="btn btn-outline-secondary btn-sm px-3">Reset</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Top Left-to-Right Main Financial KPI Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="stat-card border-start border-4 border-primary h-100">
+                    <div class="stat-label">Gross Revenue (100%)</div>
+                    <div class="stat-number text-primary">₹<span th:text="${#numbers.formatDecimal(report.grossRevenue, 1, 2)}">0.00</span></div>
+                    <small class="text-muted"><span th:text="${report.totalTicketsSold}">0</span> tickets &bull; <span th:text="${report.confirmedBookingsCount}">0</span> confirmed</small>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-card border-start border-4 border-info h-100">
+                    <div class="stat-label d-flex justify-content-between align-items-center">
+                        <span>Theatre Share</span>
+                        <span class="badge bg-info text-dark">60%</span>
+                    </div>
+                    <div class="stat-number text-info">₹<span th:text="${#numbers.formatDecimal(report.theatreShareAmount, 1, 2)}">0.00</span></div>
+                    <small class="text-muted">Payable to Cinema Theatres</small>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-card border-start border-4 border-success h-100">
+                    <div class="stat-label d-flex justify-content-between align-items-center">
+                        <span>Movies / Admin Share</span>
+                        <span class="badge bg-success">40%</span>
+                    </div>
+                    <div class="stat-number text-success">₹<span th:text="${#numbers.formatDecimal(report.movieAdminShareAmount, 1, 2)}">0.00</span></div>
+                    <small class="text-muted">Platform / Movie Net Share</small>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-card border-start border-4 border-danger h-100">
+                    <div class="stat-label">Refunded / Cancelled</div>
+                    <div class="stat-number text-danger">₹<span th:text="${#numbers.formatDecimal(report.refundedAmount, 1, 2)}">0.00</span></div>
+                    <small class="text-muted"><span th:text="${report.cancelledBookingsCount}">0</span> cancelled bookings</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Left-to-Right Period Breakdown Strip -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm p-3 rounded-4 bg-white">
+                    <div class="small fw-bold text-muted text-uppercase mb-1">Today's Revenue</div>
+                    <div class="fs-5 fw-bold text-dark">₹<span th:text="${#numbers.formatDecimal(report.todayRevenue, 1, 2)}">0.00</span></div>
+                    <div class="small text-muted">
+                        Theatre (60%): <b class="text-info">₹<span th:text="${#numbers.formatDecimal(report.todayTheatreShare, 1, 2)}">0</span></b> &bull;
+                        Admin (40%): <b class="text-success">₹<span th:text="${#numbers.formatDecimal(report.todayMovieShare, 1, 2)}">0</span></b>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm p-3 rounded-4 bg-white">
+                    <div class="small fw-bold text-muted text-uppercase mb-1">This Month</div>
+                    <div class="fs-5 fw-bold text-dark">₹<span th:text="${#numbers.formatDecimal(report.monthlyRevenue, 1, 2)}">0.00</span></div>
+                    <div class="small text-muted">
+                        Theatre (60%): <b class="text-info">₹<span th:text="${#numbers.formatDecimal(report.monthlyTheatreShare, 1, 2)}">0</span></b> &bull;
+                        Admin (40%): <b class="text-success">₹<span th:text="${#numbers.formatDecimal(report.monthlyMovieShare, 1, 2)}">0</span></b>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm p-3 rounded-4 bg-white">
+                    <div class="small fw-bold text-muted text-uppercase mb-1">Share Distribution Rule</div>
+                    <div class="progress my-2" style="height: 12px;">
+                        <div class="progress-bar bg-info fw-bold" style="width: 60%">60% Theatre</div>
+                        <div class="progress-bar bg-success fw-bold" style="width: 40%">40% Admin</div>
+                    </div>
+                    <div class="small text-muted">Applied automatically on confirmed gross revenue</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Divided Navigation Pills (Top Left to Right) -->
+        <ul class="nav nav-pills gap-2 mb-3 no-print" id="adminReportTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active rounded-pill px-3" data-bs-toggle="pill" data-bs-target="#tabAll" type="button">
+                    <i class="bi bi-grid-1x2 me-1"></i> Split Overview
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link rounded-pill px-3" data-bs-toggle="pill" data-bs-target="#tabTheatre" type="button">
+                    <i class="bi bi-building me-1"></i> Theatre-Wise (60%)
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link rounded-pill px-3" data-bs-toggle="pill" data-bs-target="#tabMovie" type="button">
+                    <i class="bi bi-film me-1"></i> Movie-Wise (40%)
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link rounded-pill px-3" data-bs-toggle="pill" data-bs-target="#tabTransactions" type="button">
+                    <i class="bi bi-receipt me-1"></i> Transactions Audit
+                </button>
+            </li>
+        </ul>
+
+        <!-- Divided Tab Content -->
+        <div class="tab-content">
+            <!-- 1. Split Overview (Theatre Left, Movie Right) -->
+            <div class="tab-pane fade show active" id="tabAll">
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-6">
+                        <div class="card border-0 shadow-sm p-4 rounded-4 bg-white h-100">
+                            <h6 class="fw-bold text-dark mb-3"><i class="bi bi-building text-info me-2"></i>Theatre-Wise Split (60% / 40%)</h6>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle small mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Theatre</th>
+                                            <th class="text-end">Gross</th>
+                                            <th class="text-end">Theatre (60%)</th>
+                                            <th class="text-end">Admin (40%)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="t : ${report.theatreBreakdown}">
+                                            <td>
+                                                <b class="text-dark d-block" th:text="${t.title}">Theatre</b>
+                                                <small class="text-muted" th:text="${t.subtitle} + ' • ' + ${t.ticketsSold} + ' tkt(s)'">City</small>
+                                            </td>
+                                            <td class="text-end">₹<span th:text="${#numbers.formatDecimal(t.grossRevenue, 1, 2)}">0</span></td>
+                                            <td class="text-end fw-bold text-info">₹<span th:text="${#numbers.formatDecimal(t.theatreShare60, 1, 2)}">0</span></td>
+                                            <td class="text-end fw-bold text-success">₹<span th:text="${#numbers.formatDecimal(t.movieAdminShare40, 1, 2)}">0</span></td>
+                                        </tr>
+                                        <tr th:if="${#lists.isEmpty(report.theatreBreakdown)}">
+                                            <td colspan="4" class="text-center text-muted py-4">No confirmed bookings in selected range.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="card border-0 shadow-sm p-4 rounded-4 bg-white h-100">
+                            <h6 class="fw-bold text-dark mb-3"><i class="bi bi-film text-success me-2"></i>Movie-Wise Split (60% / 40%)</h6>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle small mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Movie</th>
+                                            <th class="text-end">Gross</th>
+                                            <th class="text-end">Theatre (60%)</th>
+                                            <th class="text-end">Admin (40%)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="m : ${report.movieBreakdown}">
+                                            <td>
+                                                <b class="text-dark d-block" th:text="${m.title}">Movie</b>
+                                                <small class="text-muted" th:text="${m.subtitle} + ' • ' + ${m.ticketsSold} + ' tkt(s)'">Lang</small>
+                                            </td>
+                                            <td class="text-end">₹<span th:text="${#numbers.formatDecimal(m.grossRevenue, 1, 2)}">0</span></td>
+                                            <td class="text-end fw-bold text-info">₹<span th:text="${#numbers.formatDecimal(m.theatreShare60, 1, 2)}">0</span></td>
+                                            <td class="text-end fw-bold text-success">₹<span th:text="${#numbers.formatDecimal(m.movieAdminShare40, 1, 2)}">0</span></td>
+                                        </tr>
+                                        <tr th:if="${#lists.isEmpty(report.movieBreakdown)}">
+                                            <td colspan="4" class="text-center text-muted py-4">No confirmed bookings in selected range.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Theatre-Wise Tab -->
+            <div class="tab-pane fade" id="tabTheatre">
+                <div class="card border-0 shadow-sm p-4 rounded-4 bg-white mb-4">
+                    <h5 class="fw-bold text-dark mb-3">Theatre-Wise Revenue &amp; 60% / 40% Split</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle small mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Theatre &amp; Partner</th>
+                                    <th>Confirmed Orders</th>
+                                    <th>Tickets Sold</th>
+                                    <th class="text-end">Gross Revenue</th>
+                                    <th class="text-end">Theatre Share (60%)</th>
+                                    <th class="text-end">Movie / Admin Share (40%)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="t : ${report.theatreBreakdown}">
+                                    <td>
+                                        <b class="text-dark d-block" th:text="${t.title}">Theatre</b>
+                                        <small class="text-muted" th:text="${t.subtitle}">City</small>
+                                    </td>
+                                    <td th:text="${t.bookingCount}">0</td>
+                                    <td th:text="${t.ticketsSold}">0</td>
+                                    <td class="text-end fw-semibold">₹<span th:text="${#numbers.formatDecimal(t.grossRevenue, 1, 2)}">0</span></td>
+                                    <td class="text-end fw-bold text-info">₹<span th:text="${#numbers.formatDecimal(t.theatreShare60, 1, 2)}">0</span></td>
+                                    <td class="text-end fw-bold text-success">₹<span th:text="${#numbers.formatDecimal(t.movieAdminShare40, 1, 2)}">0</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Movie-Wise Tab -->
+            <div class="tab-pane fade" id="tabMovie">
+                <div class="card border-0 shadow-sm p-4 rounded-4 bg-white mb-4">
+                    <h5 class="fw-bold text-dark mb-3">Movie-Wise Revenue &amp; 60% / 40% Split</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle small mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Movie</th>
+                                    <th>Confirmed Orders</th>
+                                    <th>Tickets Sold</th>
+                                    <th class="text-end">Gross Revenue</th>
+                                    <th class="text-end">Theatre Share (60%)</th>
+                                    <th class="text-end">Movie / Admin Share (40%)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="m : ${report.movieBreakdown}">
+                                    <td>
+                                        <b class="text-dark d-block" th:text="${m.title}">Movie</b>
+                                        <small class="text-muted" th:text="${m.subtitle}">Lang</small>
+                                    </td>
+                                    <td th:text="${m.bookingCount}">0</td>
+                                    <td th:text="${m.ticketsSold}">0</td>
+                                    <td class="text-end fw-semibold">₹<span th:text="${#numbers.formatDecimal(m.grossRevenue, 1, 2)}">0</span></td>
+                                    <td class="text-end fw-bold text-info">₹<span th:text="${#numbers.formatDecimal(m.theatreShare60, 1, 2)}">0</span></td>
+                                    <td class="text-end fw-bold text-success">₹<span th:text="${#numbers.formatDecimal(m.movieAdminShare40, 1, 2)}">0</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Transactions Tab -->
+            <div class="tab-pane fade" id="tabTransactions">
+                <div class="card border-0 shadow-sm p-4 rounded-4 bg-white mb-4">
+                    <h5 class="fw-bold mb-3 text-dark">Booking Transactions &amp; Refund Audit</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle small mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Booking Ref</th>
+                                    <th>Date / Time</th>
+                                    <th>Movie</th>
+                                    <th>Theatre &amp; City</th>
+                                    <th>Seats</th>
+                                    <th class="text-end">Gross</th>
+                                    <th class="text-end">Theatre (60%)</th>
+                                    <th class="text-end">Admin (40%)</th>
+                                    <th>Booking</th>
+                                    <th>Payment</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="b : ${report.transactions}">
+                                    <td class="font-monospace text-dark fw-bold" th:text="${b.bookingNumber}">CINI-BK-1001</td>
+                                    <td class="text-muted small text-nowrap" th:text="${#temporals.format(b.bookingTime, 'dd MMM yyyy, hh:mm a')}">31 Aug 2026</td>
+                                    <td class="fw-semibold text-dark" th:text="${b.movieTitle}">Movie</td>
+                                    <td><span th:text="${b.theatreName}">Theatre</span> (<span th:text="${b.cityName}">City</span>)</td>
+                                    <td class="fw-bold" th:text="${b.totalSeats}">2</td>
+                                    <td class="text-end fw-bold text-dark">₹<span th:text="${#numbers.formatDecimal(b.totalAmount, 1, 2)}">300.00</span></td>
+                                    <td class="text-end text-info fw-semibold">₹<span th:text="${#numbers.formatDecimal(b.theatreShare60, 1, 2)}">180.00</span></td>
+                                    <td class="text-end text-success fw-semibold">₹<span th:text="${#numbers.formatDecimal(b.movieAdminShare40, 1, 2)}">120.00</span></td>
+                                    <td>
+                                        <span class="badge"
+                                              th:classappend="${b.bookingStatus.name() == 'CONFIRMED' ? 'bg-success' : (b.bookingStatus.name() == 'CANCELLED' ? 'bg-danger' : 'bg-warning text-dark')}"
+                                              th:text="${b.bookingStatus}">CONFIRMED</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge"
+                                              th:classappend="${b.paymentStatus.name() == 'SUCCESS' ? 'bg-success' : (b.paymentStatus.name() == 'REFUNDED' ? 'bg-info text-dark' : 'bg-danger')}"
+                                              th:text="${b.paymentStatus}">SUCCESS</span>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(report.transactions)}">
+                                    <td colspan="10" class="text-center text-muted py-4">No bookings found for the selected date range.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+</body>
+</html>

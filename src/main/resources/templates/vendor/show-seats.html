@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('Show Seats & Occupancy - ' + ${show.movie.title})}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main class="container py-4 my-3">
+        <!-- Show Header -->
+        <div class="card border-0 shadow-sm p-3 p-md-4 mb-4 rounded-4 bg-white">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <h4 class="fw-bold text-dark mb-0" th:text="${show.movie.title}">Movie Title</h4>
+                        <span class="badge bg-success" th:if="${show.active}">ACTIVE</span>
+                        <span class="badge bg-secondary" th:if="${!show.active}">CANCELLED</span>
+                    </div>
+                    <div class="text-muted small">
+                        <i class="bi bi-building me-1"></i> <span th:text="${show.theatre.theatreName}">Theatre</span> &bull;
+                        <i class="bi bi-display me-1"></i> <span class="fw-semibold text-primary" th:text="${show.screen.screenName}">Screen 1</span> &bull;
+                        <span class="badge bg-secondary" th:text="${show.screen.screenType.displayName}">2D</span> &bull;
+                        <span class="fw-semibold text-danger" th:text="${#temporals.format(show.startTime, 'hh:mm a')}">10:00 AM</span>
+                        (<span th:text="${#temporals.format(show.showDate, 'EEE, dd MMM yyyy')}">Date</span>)
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/vendor/dashboard}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Dashboard</a>
+                    <a th:href="@{/vendor/shows}" class="btn btn-outline-primary btn-sm rounded-pill px-3">All Shows</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        <div class="alert alert-danger py-2 alert-dismissible fade show" th:if="${errorMessage}">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div class="alert alert-success py-2 alert-dismissible fade show" th:if="${successMessage}">
+            <i class="bi bi-check-circle-fill me-2"></i><span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Occupancy KPI Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="stat-card text-center">
+                    <div class="stat-number text-dark" th:text="${seatStats.totalSeats}">0</div>
+                    <div class="stat-label">Total Screen Seats</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card text-center">
+                    <div class="stat-number text-primary" th:text="${seatStats.bookedSeats}">0</div>
+                    <div class="stat-label">Booked Seats (<span th:text="${seatStats.bookedPercentage}">0</span>%)</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card text-center">
+                    <div class="stat-number text-secondary" th:text="${seatStats.blockedSeats}">0</div>
+                    <div class="stat-label">Vendor Blocked Seats</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card text-center">
+                    <div class="stat-number text-success" th:text="${seatStats.availableSeats}">0</div>
+                    <div class="stat-label">
+                        Available Seats
+                        <span class="d-block very-small text-warning fw-semibold" th:if="${seatStats.lockedSeats > 0}"
+                              th:text="${seatStats.lockedSeats + ' On Hold'}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Interactive Screen Seat Map -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm p-2 p-md-4 rounded-4 bg-white text-center">
+                    <div class="screen-screen-visual">
+                        SCREEN THIS WAY
+                    </div>
+
+                    <!-- Status Legend -->
+                    <div class="d-flex flex-wrap justify-content-center gap-3 gap-md-4 my-3 small text-secondary">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="seat-item seat-available" style="width:20px;height:18px;"></span> Available
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="seat-item seat-booked" style="width:20px;height:18px;"></span> Booked
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="seat-item seat-blocked" style="width:20px;height:18px;"></span> Blocked
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="seat-item seat-locked" style="width:20px;height:18px;"></span> On Hold
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="seat-item seat-available vendor-seat-picked" style="width:20px;height:18px;"></span> Selected
+                        </div>
+                    </div>
+
+                    <!-- Tier Price Info -->
+                    <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+                        <span class="badge rounded-pill px-3 py-1 shadow-sm" th:each="cat : ${categories}"
+                              th:style="'background-color: ' + ${cat.colorCode != null ? cat.colorCode : '#10b981'} + '; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.3);'">
+                            <span th:text="${cat.categoryName}">Silver</span>: <b th:text="'₹' + ${#numbers.formatDecimal(cat.defaultPrice, 1, 0)}">₹150</b>
+                        </span>
+                    </div>
+
+                    <div class="alert alert-light border py-2 small text-muted mb-3">
+                        <i class="bi bi-hand-index-thumb me-1 text-primary"></i>
+                        Click any <b>Available</b> or <b>Blocked</b> seat to select it, or click a <b>Row Letter (A, B...)</b> to toggle the entire row.
+                    </div>
+
+                    <!-- Zoom & Scroll Controls -->
+                    <div class="seat-map-toolbar">
+                        <div class="d-flex align-items-center gap-1">
+                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2" id="btn-pan-left" title="Scroll Left">
+                                <i class="bi bi-chevron-left"></i> Left
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2" id="btn-pan-right" title="Scroll Right">
+                                Right <i class="bi bi-chevron-right"></i>
+                            </button>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-dark rounded-circle" id="btn-zoom-out" title="Zoom Out" style="width: 30px; height: 30px; padding: 0;">
+                                <i class="bi bi-dash-lg"></i>
+                            </button>
+                            <span class="badge bg-white text-dark border px-2 py-1 fw-bold" id="zoom-level-display">100%</span>
+                            <button type="button" class="btn btn-sm btn-outline-dark rounded-circle" id="btn-zoom-in" title="Zoom In" style="width: 30px; height: 30px; padding: 0;">
+                                <i class="bi bi-plus-lg"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold" id="btn-zoom-fit" title="Fit All Seats to Screen">
+                                <i class="bi bi-arrows-fullscreen me-1"></i> Fit
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Scrollable Matrix Viewport -->
+                    <div class="seat-map-viewport" id="seat-map-viewport">
+                        <div class="seat-matrix" id="seat-matrix" th:attr="data-show-active=${show.active}">
+                            <div class="seat-row"
+                                 th:each="rowEntry : ${seatsByRow}"
+                                 th:with="firstSeat=${!rowEntry.value.isEmpty() ? rowEntry.value[0] : null}"
+                                 th:attr="data-row-group=${rowEntry.key}, data-cat-name=${firstSeat != null ? firstSeat.seat.category.categoryName : ''}, data-cat-price=${firstSeat != null ? #numbers.formatDecimal(firstSeat.price, 1, 0) : ''}, data-cat-color=${firstSeat != null and firstSeat.seat.category.colorCode != null ? firstSeat.seat.category.colorCode : '#10b981'}">
+                                <span class="row-label vendor-row-toggle"
+                                      th:attr="data-row=${rowEntry.key}"
+                                      title="Click to select/unselect entire row"
+                                      th:text="${rowEntry.key}">A</span>
+
+                                <th:block th:each="ss, colStat : ${rowEntry.value}">
+                                    <!-- Available Seat (Vendor can select to Block) -->
+                                    <div th:if="${ss.seatStatus.name() == 'AVAILABLE' or (ss.seatStatus.name() == 'LOCKED' and !ss.isCurrentlyLocked())}"
+                                         class="seat-item seat-available border-2 vendor-seat-clickable"
+                                         th:classappend="${ss.seat.columnNumber % 10 == 0 and !colStat.last} ? ' seat-aisle-after' : ''"
+                                         th:style="'border-color: ' + ${ss.seat.category.colorCode != null ? ss.seat.category.colorCode : '#10b981'}"
+                                         th:attr="data-seat-id=${ss.id}, data-seat-number=${ss.seat.seatNumber}, data-status='AVAILABLE', data-row=${rowEntry.key}, data-col=${ss.seat.columnNumber}"
+                                         th:title="${ss.seat.seatNumber} + ' (' + ${ss.seat.category.categoryName} + ' ₹' + ${ss.price} + ') - Available'"
+                                         th:text="${ss.seat.columnNumber}">
+                                        1
+                                    </div>
+
+                                    <!-- Blocked Seat (Vendor can select to Unblock) -->
+                                    <div th:if="${ss.seatStatus.name() == 'BLOCKED'}"
+                                         class="seat-item seat-blocked vendor-seat-clickable"
+                                         th:classappend="${ss.seat.columnNumber % 10 == 0 and !colStat.last} ? ' seat-aisle-after' : ''"
+                                         th:attr="data-seat-id=${ss.id}, data-seat-number=${ss.seat.seatNumber}, data-status='BLOCKED', data-row=${rowEntry.key}, data-col=${ss.seat.columnNumber}"
+                                         th:title="${ss.seat.seatNumber} + ' - Blocked by Cinema (Click to select & unblock)'"
+                                         th:text="${ss.seat.columnNumber}">
+                                        1
+                                    </div>
+
+                                    <!-- On Hold Seat -->
+                                    <div th:if="${ss.isCurrentlyLocked()}"
+                                         class="seat-item seat-locked"
+                                         th:classappend="${ss.seat.columnNumber % 10 == 0 and !colStat.last} ? ' seat-aisle-after' : ''"
+                                         th:attr="data-col=${ss.seat.columnNumber}"
+                                         th:title="${ss.seat.seatNumber} + ' - On hold at customer checkout'">
+                                        <i class="bi bi-lock-fill very-small"></i>
+                                    </div>
+
+                                    <!-- Booked Seat -->
+                                    <div th:if="${ss.seatStatus.name() == 'BOOKED'}"
+                                         class="seat-item seat-booked"
+                                         th:classappend="${ss.seat.columnNumber % 10 == 0 and !colStat.last} ? ' seat-aisle-after' : ''"
+                                         th:attr="data-col=${ss.seat.columnNumber}"
+                                         th:title="${ss.seat.seatNumber} + ' - Booked by customer'">
+                                        <i class="bi bi-person-check-fill very-small"></i>
+                                    </div>
+                                </th:block>
+
+                                <span class="row-label row-label-right" th:text="${rowEntry.key}">A</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vendor Seat Block / Unblock Action Panel -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm p-4 rounded-4 bg-white sticky-top" style="top: 85px;">
+                    <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+                        <h5 class="fw-bold text-dark mb-0">Seat Block Controls</h5>
+                        <button type="button" class="btn btn-sm btn-link text-decoration-none text-muted p-0" id="btn-clear-selection">
+                            Clear
+                        </button>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="small text-muted mb-2">
+                            Selected Seats (<b id="picked-total-count">0</b>):
+                        </div>
+                        <div id="picked-seats-list" class="d-flex flex-wrap gap-1" style="max-height: 150px; overflow-y: auto;">
+                            <span class="text-muted small">Click seats or a row letter (A, B...) to select.</span>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 border small text-muted mb-3">
+                        <i class="bi bi-shield-exclamation text-danger me-1"></i>
+                        Blocked seats apply <b>only to this show</b> (e.g., VIP holds or offline seats) and are hidden from customer booking until you unblock them.
+                    </div>
+
+                    <!-- Block Form -->
+                    <form th:action="@{'/vendor/shows/' + ${show.id} + '/seats/block'}" method="post" id="block-seats-form" class="mb-2">
+                        <div id="block-seat-inputs"></div>
+                        <button type="submit" id="btn-block-seats" class="btn btn-dark w-100 py-2 rounded-pill fw-bold shadow-sm"
+                                th:disabled="${!show.active}" disabled>
+                            <i class="bi bi-slash-circle me-1"></i> Block Available Seats (<span id="block-count-label">0</span>)
+                        </button>
+                    </form>
+
+                    <!-- Unblock Form -->
+                    <form th:action="@{'/vendor/shows/' + ${show.id} + '/seats/unblock'}" method="post" id="unblock-seats-form" class="mb-4">
+                        <div id="unblock-seat-inputs"></div>
+                        <button type="submit" id="btn-unblock-seats" class="btn btn-outline-success w-100 py-2 rounded-pill fw-bold"
+                                th:disabled="${!show.active}" disabled>
+                            <i class="bi bi-check-circle me-1"></i> Unblock Blocked Seats (<span id="unblock-count-label">0</span>)
+                        </button>
+                    </form>
+
+                    <!-- Quick Whole-Row Block / Unblock (e.g. Rows A, B) -->
+                    <div class="pt-3 border-top" th:if="${!seatsByRow.isEmpty()}">
+                        <h6 class="fw-bold text-dark mb-1">
+                            <i class="bi bi-distribute-horizontal text-danger me-1"></i> Block / Unblock Full Rows
+                        </h6>
+                        <p class="very-small text-muted mb-2">
+                            Tick rows (e.g. <b>A, B</b>) to block all open seats in those rows. Already booked seats stay untouched.
+                        </p>
+
+                        <form method="post" id="row-block-form">
+                            <div class="d-flex flex-wrap gap-1 mb-3">
+                                <th:block th:each="rowEntry : ${seatsByRow}">
+                                    <input type="checkbox" class="btn-check row-check-input"
+                                           th:id="'row-chk-' + ${rowEntry.key}"
+                                           name="rowLabels"
+                                           th:value="${rowEntry.key}"
+                                           autocomplete="off">
+                                    <label class="btn btn-sm btn-outline-secondary fw-bold px-2 py-1"
+                                           th:for="'row-chk-' + ${rowEntry.key}"
+                                           th:text="${rowEntry.key}">A</label>
+                                </th:block>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit"
+                                        id="btn-block-rows"
+                                        th:formaction="@{'/vendor/shows/' + ${show.id} + '/seats/block-rows'}"
+                                        class="btn btn-danger btn-sm rounded-pill fw-bold py-2"
+                                        th:disabled="${!show.active}" disabled>
+                                    <i class="bi bi-lock-fill me-1"></i> Block Selected Rows (<span id="row-check-count-1">0</span>)
+                                </button>
+                                <button type="submit"
+                                        id="btn-unblock-rows"
+                                        th:formaction="@{'/vendor/shows/' + ${show.id} + '/seats/unblock-rows'}"
+                                        class="btn btn-outline-success btn-sm rounded-pill fw-bold py-2"
+                                        th:disabled="${!show.active}" disabled>
+                                    <i class="bi bi-unlock-fill me-1"></i> Unblock Selected Rows (<span id="row-check-count-2">0</span>)
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+    <script th:src="@{/js/seat-map-controls.js(v=3.5)}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const pickedMap = new Map(); // id -> { id, num, status, el }
+            const listEl = document.getElementById('picked-seats-list');
+            const totalEl = document.getElementById('picked-total-count');
+            const blockBtn = document.getElementById('btn-block-seats');
+            const unblockBtn = document.getElementById('btn-unblock-seats');
+            const blockLbl = document.getElementById('block-count-label');
+            const unblockLbl = document.getElementById('unblock-count-label');
+            const blockInputs = document.getElementById('block-seat-inputs');
+            const unblockInputs = document.getElementById('unblock-seat-inputs');
+            const clearBtn = document.getElementById('btn-clear-selection');
+            const matrixEl = document.getElementById('seat-matrix');
+            const isShowActive = matrixEl ? (matrixEl.getAttribute('data-show-active') === 'true') : true;
+
+            function renderSelection() {
+                totalEl.textContent = pickedMap.size;
+                blockInputs.innerHTML = '';
+                unblockInputs.innerHTML = '';
+
+                if (pickedMap.size === 0) {
+                    listEl.innerHTML = '<span class="text-muted small">Click seats or a row letter (A, B...) to select.</span>';
+                    blockLbl.textContent = '0';
+                    unblockLbl.textContent = '0';
+                    blockBtn.disabled = true;
+                    unblockBtn.disabled = true;
+                    return;
+                }
+
+                let availCount = 0;
+                let blockedCount = 0;
+                listEl.innerHTML = '';
+
+                pickedMap.forEach((info) => {
+                    const badge = document.createElement('span');
+                    badge.className = info.status === 'BLOCKED'
+                        ? 'badge bg-dark text-white px-2 py-1'
+                        : 'badge bg-success text-white px-2 py-1';
+                    badge.textContent = info.num;
+                    listEl.appendChild(badge);
+
+                    const inp = document.createElement('input');
+                    inp.type = 'hidden';
+                    inp.name = 'showSeatIds';
+                    inp.value = info.id;
+
+                    if (info.status === 'AVAILABLE') {
+                        availCount++;
+                        blockInputs.appendChild(inp);
+                    } else if (info.status === 'BLOCKED') {
+                        blockedCount++;
+                        unblockInputs.appendChild(inp);
+                    }
+                });
+
+                blockLbl.textContent = String(availCount);
+                unblockLbl.textContent = String(blockedCount);
+                blockBtn.disabled = !isShowActive || availCount === 0;
+                unblockBtn.disabled = !isShowActive || blockedCount === 0;
+            }
+
+            function toggleSeatElement(el, forceState) {
+                const id = el.getAttribute('data-seat-id');
+                const num = el.getAttribute('data-seat-number');
+                const status = el.getAttribute('data-status');
+                const shouldSelect = (forceState !== undefined) ? forceState : !pickedMap.has(id);
+
+                if (shouldSelect) {
+                    pickedMap.set(id, { id, num, status, el });
+                    el.classList.add('vendor-seat-picked');
+                } else {
+                    pickedMap.delete(id);
+                    el.classList.remove('vendor-seat-picked');
+                }
+            }
+
+            document.querySelectorAll('.vendor-seat-clickable').forEach((seatEl) => {
+                seatEl.addEventListener('click', () => {
+                    toggleSeatElement(seatEl);
+                    renderSelection();
+                });
+            });
+
+            document.querySelectorAll('.vendor-row-toggle').forEach((rowBtn) => {
+                rowBtn.addEventListener('click', () => {
+                    const row = rowBtn.getAttribute('data-row');
+                    const rowSeats = Array.from(document.querySelectorAll(`.vendor-seat-clickable[data-row="${row}"]`));
+                    if (!rowSeats.length) return;
+                    const anyUnselected = rowSeats.some(el => !pickedMap.has(el.getAttribute('data-seat-id')));
+                    rowSeats.forEach(el => toggleSeatElement(el, anyUnselected));
+                    renderSelection();
+                });
+            });
+
+            if (clearBtn) {
+                clearBtn.addEventListener('click', () => {
+                    pickedMap.forEach((info) => info.el.classList.remove('vendor-seat-picked'));
+                    pickedMap.clear();
+                    renderSelection();
+                });
+            }
+
+            // Whole-Row Block/Unblock checkboxes
+            const rowChecks = Array.from(document.querySelectorAll('.row-check-input'));
+            const btnBlockRows = document.getElementById('btn-block-rows');
+            const btnUnblockRows = document.getElementById('btn-unblock-rows');
+            const rowCount1 = document.getElementById('row-check-count-1');
+            const rowCount2 = document.getElementById('row-check-count-2');
+
+            function updateRowCheckState() {
+                const selectedRows = rowChecks.filter(c => c.checked).length;
+                if (rowCount1) rowCount1.textContent = String(selectedRows);
+                if (rowCount2) rowCount2.textContent = String(selectedRows);
+                if (btnBlockRows) btnBlockRows.disabled = !isShowActive || selectedRows === 0;
+                if (btnUnblockRows) btnUnblockRows.disabled = !isShowActive || selectedRows === 0;
+            }
+
+            rowChecks.forEach(chk => chk.addEventListener('change', updateRowCheckState));
+            updateRowCheckState();
+
+            renderSelection();
+        });
+    </script>
+</body>
+</html>

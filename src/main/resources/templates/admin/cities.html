@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('City Master Management - Admin')}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main class="container py-4 my-3">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1 text-dark"><i class="bi bi-geo-alt text-danger me-2"></i>City Management</h3>
+                <p class="text-muted small mb-0">Configure operational cities available for movie bookings</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a th:href="@{/admin/master/genres}" class="btn btn-outline-secondary btn-sm rounded-pill">Genres</a>
+                <a th:href="@{/admin/master/languages}" class="btn btn-outline-secondary btn-sm rounded-pill">Languages</a>
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        <div class="alert alert-danger py-2" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+        <div class="alert alert-success py-2" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+        <div class="row g-4">
+            <!-- Cities Table -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                    <h5 class="fw-bold mb-3 text-dark">Supported Cities</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>City Name</th>
+                                    <th>State</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="c : ${cities}">
+                                    <td class="fw-bold text-dark" th:text="${c.cityName}">Hyderabad</td>
+                                    <td th:text="${c.stateName}">Telangana</td>
+                                    <td>
+                                        <span class="badge" th:classappend="${c.active} ? 'bg-success' : 'bg-secondary'" th:text="${c.active} ? 'ACTIVE' : 'INACTIVE'">ACTIVE</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <form th:action="@{'/admin/master/cities/' + ${c.id} + '/toggle'}" method="post">
+                                            <button type="submit" class="btn btn-sm rounded-pill" th:classappend="${c.active} ? 'btn-outline-secondary' : 'btn-outline-success'">
+                                                <span th:text="${c.active} ? 'Deactivate' : 'Activate'">Toggle</span>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add City Form -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                    <h5 class="fw-bold mb-3 text-dark">Add New Operational City</h5>
+                    <form th:action="@{/admin/master/cities/add}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">City Name</label>
+                            <input type="text" name="cityName" class="form-control" placeholder="e.g. Pune, Kolkata, Kochi" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold">State Name</label>
+                            <input type="text" name="stateName" class="form-control" placeholder="e.g. Maharashtra" required>
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100 py-2 rounded-pill fw-bold">
+                            <i class="bi bi-plus-circle me-1"></i> Add City
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+</body>
+</html>

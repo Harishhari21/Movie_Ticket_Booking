@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('Select Seats - ' + ${show.movie.title})}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main class="container py-4 my-3">
+        <!-- Show Header Info -->
+        <div class="card border-0 shadow-sm p-4 mb-4 rounded-4 bg-white">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1" th:text="${show.movie.title}">Movie Title</h4>
+                    <div class="text-muted small">
+                        <i class="bi bi-building me-1"></i> <span th:text="${show.theatre.theatreName}">Theatre</span> &bull; 
+                        <i class="bi bi-display me-1"></i> <span th:text="${show.screen.screenName}">Screen 1</span> &bull; 
+                        <span class="badge bg-secondary" th:text="${show.screen.screenType.displayName}">IMAX</span>
+                    </div>
+                </div>
+                <div class="text-md-end">
+                    <div class="fw-bold text-danger fs-5" th:text="${#temporals.format(show.startTime, 'hh:mm a')}">10:00 AM</div>
+                    <div class="text-muted small" th:text="${#temporals.format(show.showDate, 'EEEE, dd MMMM yyyy')}">Monday, 31 Aug 2026</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        <div class="alert alert-danger py-2" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+        <div class="row g-4">
+            <!-- Seat Grid Auditorium Box -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm p-2 p-md-4 rounded-4 bg-white text-center">
+                    <!-- Screen Visual -->
+                    <div class="screen-screen-visual">
+                        SCREEN THIS WAY
+                    </div>
+
+                    <!-- Category Legend -->
+                    <div class="d-flex flex-wrap justify-content-center gap-3 gap-md-4 my-3 small text-secondary">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="seat-item seat-available" style="width:20px;height:18px;"></span> Available
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="seat-item seat-selected" style="width:20px;height:18px;"></span> Selected
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="seat-item seat-locked" style="width:20px;height:18px;"></span> On Hold
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="seat-item seat-booked" style="width:20px;height:18px;"></span> Sold
+                        </div>
+                    </div>
+
+                    <hr class="my-3 opacity-25">
+
+                    <!-- Category Price Info Banner -->
+                    <div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
+                        <span class="badge rounded-pill px-3 py-2 shadow-sm" th:each="cat : ${categories}"
+                              th:style="'background-color: ' + ${cat.colorCode != null ? cat.colorCode : '#10b981'} + '; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.3);'">
+                            <span th:text="${cat.categoryName}">Silver</span>: <b th:text="'₹' + ${#numbers.formatDecimal(cat.defaultPrice, 1, 2)}">₹150.00</b>
+                        </span>
+                    </div>
+
+                    <!-- Interactive Seat Matrix Toolbar (Zoom In / Out / Fit / Pan Left-Right) -->
+                    <div class="seat-map-toolbar">
+                        <div class="d-flex align-items-center gap-1">
+                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2" id="btn-pan-left" title="Scroll Left">
+                                <i class="bi bi-chevron-left"></i> Left
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2" id="btn-pan-right" title="Scroll Right">
+                                Right <i class="bi bi-chevron-right"></i>
+                            </button>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-dark rounded-circle" id="btn-zoom-out" title="Zoom Out" style="width: 30px; height: 30px; padding: 0;">
+                                <i class="bi bi-dash-lg"></i>
+                            </button>
+                            <span class="badge bg-white text-dark border px-2 py-1 fw-bold" id="zoom-level-display">100%</span>
+                            <button type="button" class="btn btn-sm btn-outline-dark rounded-circle" id="btn-zoom-in" title="Zoom In" style="width: 30px; height: 30px; padding: 0;">
+                                <i class="bi bi-plus-lg"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold" id="btn-zoom-fit" title="Fit All Seats to Screen">
+                                <i class="bi bi-arrows-fullscreen me-1"></i> Fit
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Seat Matrix inside Scrollable Viewport -->
+                    <div class="seat-map-viewport" id="seat-map-viewport">
+                        <div class="seat-matrix" id="seat-matrix">
+                            <div class="seat-row"
+                                 th:each="rowEntry : ${seatsByRow}"
+                                 th:with="firstSeat=${!rowEntry.value.isEmpty() ? rowEntry.value[0] : null}"
+                                 th:attr="data-cat-name=${firstSeat != null ? firstSeat.seat.category.categoryName : ''}, data-cat-price=${firstSeat != null ? #numbers.formatDecimal(firstSeat.price, 1, 0) : ''}, data-cat-color=${firstSeat != null and firstSeat.seat.category.colorCode != null ? firstSeat.seat.category.colorCode : '#10b981'}">
+                                <span class="row-label" th:text="${rowEntry.key}">A</span>
+                                
+                                <th:block th:each="ss, colStat : ${rowEntry.value}">
+                                    <!-- Available Seat -->
+                                    <div th:if="${ss.seatStatus.name() == 'AVAILABLE' or (ss.seatStatus.name() == 'LOCKED' and !ss.isCurrentlyLocked())}"
+                                         class="seat-item seat-available border-2"
+                                         th:classappend="${ss.seat.columnNumber % 10 == 0 and !colStat.last} ? ' seat-aisle-after' : ''"
+                                         th:style="'border-color: ' + ${ss.seat.category.colorCode != null ? ss.seat.category.colorCode : '#10b981'}"
+                                         th:attr="data-seat-id=${ss.id}, data-seat-number=${ss.seat.seatNumber}, data-category=${ss.seat.category.categoryName}, data-price=${ss.price}, data-col=${ss.seat.columnNumber}"
+                                         th:text="${ss.seat.columnNumber}">
+                                        1
+                                    </div>
+
+                                    <!-- Currently Locked Seat -->
+                                    <div th:if="${ss.isCurrentlyLocked() and (currentUserId == null or !ss.isAvailableForUser(currentUserId))}"
+                                         class="seat-item seat-locked"
+                                         th:classappend="${ss.seat.columnNumber % 10 == 0 and !colStat.last} ? ' seat-aisle-after' : ''"
+                                         th:attr="data-col=${ss.seat.columnNumber}"
+                                         title="Currently on hold by another customer">
+                                        <i class="bi bi-lock-fill very-small"></i>
+                                    </div>
+
+                                    <!-- My Locked Seat -->
+                                    <div th:if="${ss.isCurrentlyLocked() and currentUserId != null and ss.isAvailableForUser(currentUserId)}"
+                                         class="seat-item seat-available seat-selected"
+                                         th:classappend="${ss.seat.columnNumber % 10 == 0 and !colStat.last} ? ' seat-aisle-after' : ''"
+                                         th:attr="data-seat-id=${ss.id}, data-seat-number=${ss.seat.seatNumber}, data-category=${ss.seat.category.categoryName}, data-price=${ss.price}, data-col=${ss.seat.columnNumber}"
+                                         th:text="${ss.seat.columnNumber}">
+                                        1
+                                    </div>
+
+                                    <!-- Booked / Sold Seat (Vendor-blocked seats also appear as Sold to customers) -->
+                                    <div th:if="${ss.seatStatus.name() == 'BOOKED' or ss.seatStatus.name() == 'BLOCKED'}"
+                                         class="seat-item seat-booked"
+                                         th:classappend="${ss.seat.columnNumber % 10 == 0 and !colStat.last} ? ' seat-aisle-after' : ''"
+                                         th:attr="data-col=${ss.seat.columnNumber}"
+                                         title="Sold out">
+                                        <i class="bi bi-x very-small"></i>
+                                    </div>
+                                </th:block>
+
+                                <span class="row-label row-label-right" th:text="${rowEntry.key}">A</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Summary Sidecard -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm p-4 rounded-4 bg-white sticky-top" style="top: 90px;">
+                    <h5 class="fw-bold text-dark border-bottom pb-3 mb-3">Booking Summary</h5>
+
+                    <div class="mb-3">
+                        <div class="small text-muted mb-1">Selected Seats (<span id="selected-seats-count">0</span>):</div>
+                        <div id="selected-seats-list" class="d-flex flex-wrap gap-1">
+                            <span class="text-muted small">No seats selected yet</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center my-3 pt-3 border-top">
+                        <span class="fw-bold text-dark">Subtotal</span>
+                        <span class="fw-bold fs-4 text-danger" id="total-price-display">₹0.00</span>
+                    </div>
+
+                    <p class="small text-muted mb-4">
+                        <i class="bi bi-shield-lock-fill text-success me-1"></i> Once you proceed, selected seats will be safely locked for you for <b>8 minutes</b> to complete payment.
+                    </p>
+
+                    <!-- Lock Form -->
+                    <form th:action="@{/booking/lock-seats}" method="post" id="seat-lock-form">
+                        <input type="hidden" name="showId" th:value="${show.id}">
+                        <div id="selected-seat-inputs"></div>
+
+                        <button type="submit" id="btn-proceed-booking" class="btn btn-danger w-100 py-3 rounded-pill fw-bold shadow" disabled>
+                            <i class="bi bi-arrow-right-circle me-1"></i> Proceed to Checkout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+    <!-- Seat Map Zoom/Pan & Selection Scripts -->
+    <script th:src="@{/js/seat-map-controls.js(v=3.5)}"></script>
+    <script th:src="@{/js/seat-selection.js}"></script>
+</body>
+</html>

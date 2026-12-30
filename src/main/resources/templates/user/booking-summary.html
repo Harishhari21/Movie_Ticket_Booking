@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('Order Review - ' + ${booking.bookingNumber})}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main class="container py-5 my-3">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Alerts -->
+                <div class="alert alert-danger py-2" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+                <div class="alert alert-success py-2" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-white">
+                    <div class="bg-dark text-white p-4 d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="badge bg-danger rounded-pill px-3 py-2 mb-1">RESERVATION SUMMARY</span>
+                            <h4 class="fw-bold mb-0 mt-1" th:text="${booking.movieTitle}">Movie Title</h4>
+                        </div>
+                        <div class="text-end">
+                            <span class="text-secondary small d-block">Booking Reference</span>
+                            <span class="fw-bold font-monospace text-warning" th:text="${booking.bookingNumber}">CINI-BK-20260831-1001</span>
+                        </div>
+                    </div>
+
+                    <div class="p-4 p-md-5">
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-6">
+                                <h6 class="text-muted small text-uppercase fw-bold">Cinema Location</h6>
+                                <p class="fw-bold text-dark mb-1" th:text="${booking.theatreName}">Theatre Name</p>
+                                <p class="text-secondary small mb-0" th:text="${booking.screenName} + ' &bull; ' + ${booking.cityName}">Audi 1 &bull; Hyderabad</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-muted small text-uppercase fw-bold">Showtime & Date</h6>
+                                <p class="fw-bold text-danger mb-1" th:text="${#temporals.format(booking.showStartTime, 'hh:mm a')}">10:00 AM</p>
+                                <p class="text-secondary small mb-0" th:text="${#temporals.format(booking.showDate, 'EEEE, dd MMMM yyyy')}">Monday, 31 August 2026</p>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Itemized Breakdown -->
+                        <h6 class="text-muted small text-uppercase fw-bold mb-3">Seat Details</h6>
+                        <div class="table-responsive mb-4">
+                            <table class="table table-bordered align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Seat Number</th>
+                                        <th>Seat Category</th>
+                                        <th class="text-end">Base Price</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="seat, iter : ${booking.seatNumbers}">
+                                        <td class="fw-bold" th:text="${seat}">A1</td>
+                                        <td>
+                                            <span class="badge bg-secondary" th:text="${booking.seatCategories[0]}">Silver</span>
+                                        </td>
+                                        <td class="text-end fw-semibold">
+                                            ₹<span th:text="${#numbers.formatDecimal(booking.totalAmount / booking.totalSeats, 1, 2)}">150.00</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot class="table-light">
+                                    <tr>
+                                        <td colspan="2" class="fw-bold">Total Payable Amount</td>
+                                        <td class="text-end fw-bold fs-5 text-danger">
+                                            ₹<span th:text="${#numbers.formatDecimal(booking.totalAmount, 1, 2)}">300.00</span>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        <!-- 8 Minute Notice -->
+                        <div class="alert alert-warning py-3 rounded-3 d-flex align-items-center gap-3 mb-4">
+                            <i class="bi bi-stopwatch-fill fs-3 text-warning"></i>
+                            <div>
+                                <div class="fw-bold">Seats Temporarily Locked</div>
+                                <div class="small text-muted">Complete your payment within 8 minutes before your seat hold expires.</div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a th:href="@{'/movies'}" class="btn btn-outline-secondary rounded-pill px-4">
+                                Cancel
+                            </a>
+                            <a th:href="@{'/payment/checkout/' + ${booking.bookingId}}" class="btn btn-danger btn-lg rounded-pill px-5 fw-bold shadow">
+                                Proceed to Pay ₹<span th:text="${#numbers.formatDecimal(booking.totalAmount, 1, 2)}">300.00</span> <i class="bi bi-credit-card-2-front ms-2"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+</body>
+</html>

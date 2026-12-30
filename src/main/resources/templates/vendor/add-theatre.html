@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('Add New Theatre')}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main class="container py-5 my-3">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-7">
+                <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-building-add text-danger me-2"></i>Add New Cinema Facility</h4>
+                        <a th:href="@{/vendor/theatres}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Back to List</a>
+                    </div>
+
+                    <div class="alert alert-danger py-2 small" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+                    <form th:action="@{/vendor/theatres/add}" th:object="${theatreDto}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Theatre / Cinema Name</label>
+                            <input type="text" th:field="*{theatreName}" class="form-control" placeholder="e.g. PVR: Nexus Mall, Koramangala" required>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('theatreName')}" th:errors="*{theatreName}"></div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">City</label>
+                                <select th:field="*{cityId}" class="form-select" required>
+                                    <option value="">Select City</option>
+                                    <option th:each="c : ${cities}" th:value="${c.id}" th:text="${c.cityName}">City</option>
+                                </select>
+                                <div class="text-danger small" th:if="${#fields.hasErrors('cityId')}" th:errors="*{cityId}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">State</label>
+                                <input type="text" th:field="*{stateName}" class="form-control" placeholder="e.g. Karnataka" required>
+                                <div class="text-danger small" th:if="${#fields.hasErrors('stateName')}" th:errors="*{stateName}"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Address Line</label>
+                            <input type="text" th:field="*{addressLine}" class="form-control" placeholder="e.g. 5th Floor, Nexus Mall, Hosur Main Road" required>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('addressLine')}" th:errors="*{addressLine}"></div>
+                        </div>
+
+                        <div class="row g-2 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Pincode (6 digits)</label>
+                                <input type="text" th:field="*{pincode}" class="form-control" placeholder="560095" required>
+                                <div class="text-danger small" th:if="${#fields.hasErrors('pincode')}" th:errors="*{pincode}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Contact Phone Number</label>
+                                <input type="text" th:field="*{contactPhone}" class="form-control" placeholder="080-12345678" required>
+                                <div class="text-danger small" th:if="${#fields.hasErrors('contactPhone')}" th:errors="*{contactPhone}"></div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-danger w-100 py-2 rounded-pill fw-bold shadow-sm">
+                            <i class="bi bi-check2-circle me-1"></i> Save Theatre & Seed Categories
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+</body>
+</html>

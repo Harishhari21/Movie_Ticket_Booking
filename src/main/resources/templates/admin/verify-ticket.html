@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('Universal Ticket Verification - Admin')}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main class="container py-5 my-3">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-7">
+                <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-shield-check text-warning display-4"></i>
+                        <h3 class="fw-bold mt-2">Universal Ticket Verification</h3>
+                        <p class="text-muted small">Search and inspect any ticket across all partner cinemas in the system</p>
+                    </div>
+
+                    <!-- Search Form -->
+                    <form th:action="@{/admin/verify}" method="post" class="mb-4">
+                        <div class="input-group input-group-lg">
+                            <input type="text" name="identifier" th:value="${searchedIdentifier}" class="form-control font-monospace" placeholder="Enter Booking Ref or Ticket Code..." required autofocus>
+                            <button class="btn btn-dark px-4 fw-bold" type="submit">
+                                <i class="bi bi-search me-1"></i> Verify
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Result View -->
+                    <div th:if="${result != null}">
+                        <div class="alert alert-success p-4 rounded-4 shadow-sm" th:if="${result.valid}">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <i class="bi bi-patch-check-fill text-success fs-1"></i>
+                                <div>
+                                    <h4 class="fw-bold mb-0 text-success" th:text="${result.message}">TICKET VALID & CONFIRMED</h4>
+                                    <span class="badge bg-success small">AUTHENTIC RESERVATION</span>
+                                </div>
+                            </div>
+
+                            <div class="p-3 bg-white rounded-3 border small">
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <span class="text-muted d-block">Movie:</span>
+                                        <b class="text-dark fs-6" th:text="${result.movieTitle}">Movie Title</b>
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="text-muted d-block">Cinema / Screen:</span>
+                                        <b class="text-danger" th:text="${result.theatreName} + ' (' + ${result.screenName} + ')'">Theatre</b>
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="text-muted d-block">Show Timing:</span>
+                                        <b class="text-dark" th:text="${#temporals.format(result.showStartTime, 'hh:mm a')} + ' on ' + ${#temporals.format(result.showDate, 'dd MMM yyyy')}">10:00 AM</b>
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="text-muted d-block">Customer:</span>
+                                        <b class="text-dark" th:text="${result.customerName}">Customer Name</b>
+                                    </div>
+                                    <div class="col-12 mt-2 pt-2 border-top">
+                                        <span class="text-muted d-block mb-1">Seats:</span>
+                                        <div class="d-flex flex-wrap gap-1">
+                                            <span class="badge bg-danger fs-6 px-3 py-2" th:each="s : ${result.seatNumbers}" th:text="${s}">C3</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-danger p-4 rounded-4 shadow-sm" th:if="${!result.valid}">
+                            <div class="d-flex align-items-center gap-3">
+                                <i class="bi bi-x-octagon-fill text-danger fs-1"></i>
+                                <div>
+                                    <h4 class="fw-bold mb-0 text-danger">INVALID TICKET</h4>
+                                    <p class="mb-0 text-dark" th:text="${result.message}">Invalid or cancelled ticket.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+</body>
+</html>

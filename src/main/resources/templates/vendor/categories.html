@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('Seat Pricing Categories - ' + ${theatre.theatreName})}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main class="container py-4 my-3">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1 text-dark"><i class="bi bi-tags text-danger me-2"></i>Seat Categories & Base Pricing</h3>
+                <p class="text-muted small mb-0"><span th:text="${theatre.theatreName}">Theatre</span> &bull; <span th:text="${theatre.city.cityName}">City</span></p>
+            </div>
+            <a th:href="@{/vendor/theatres}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Back to Theatres</a>
+        </div>
+
+        <div class="alert alert-info py-2 small rounded-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>
+                <i class="bi bi-info-circle-fill me-2"></i>
+                <b>Theatre Default Templates:</b> New screens start with these tiers. To customize colors, prices, display order, or row tiers for an individual screen (Screen 1, Screen 2, etc.), open <b>Screens &rarr; Tiers, Colors &amp; Row Pricing</b>.
+            </span>
+            <a th:href="@{'/vendor/screens?theatreId=' + ${theatre.id}}" class="btn btn-sm btn-primary rounded-pill px-3">Go to Screens</a>
+        </div>
+
+        <!-- Alerts -->
+        <div class="alert alert-danger py-2 alert-dismissible fade show" th:if="${errorMessage}">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div class="alert alert-success py-2 alert-dismissible fade show" th:if="${successMessage}">
+            <i class="bi bi-check-circle-fill me-2"></i><span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="row g-4">
+            <!-- Existing Categories List -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0 text-dark">Configured Categories</h5>
+                        <span class="badge bg-light text-muted border" th:text="${categories.size()} + ' Tiers'">4 Tiers</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Tier / Category</th>
+                                    <th>Seat Color</th>
+                                    <th class="text-end">Base Price (₹)</th>
+                                    <th class="text-center">Order</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="cat : ${categories}">
+                                    <td>
+                                        <span class="badge px-3 py-2 fs-6 shadow-sm rounded-pill"
+                                              th:style="'background-color: ' + ${cat.colorCode != null ? cat.colorCode : '#10b981'} + '; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.3);'"
+                                              th:text="${cat.categoryName}">Silver</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="d-inline-block rounded-circle border shadow-sm"
+                                                  th:style="'width: 22px; height: 22px; background-color: ' + ${cat.colorCode != null ? cat.colorCode : '#10b981'}"></span>
+                                            <span class="font-monospace small text-muted" th:text="${cat.colorCode != null ? cat.colorCode : '#10b981'}">#94a3b8</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-end fw-bold text-success fs-5">
+                                        ₹<span th:text="${#numbers.formatDecimal(cat.defaultPrice, 1, 2)}">150.00</span>
+                                    </td>
+                                    <td class="text-center text-muted" th:text="${cat.displayOrder}">1</td>
+                                    <td class="text-end">
+                                        <div class="btn-group btn-group-sm">
+                                            <button type="button" class="btn btn-outline-primary rounded-pill px-2 me-1"
+                                                    th:data-name="${cat.categoryName}"
+                                                    th:data-price="${cat.defaultPrice}"
+                                                    th:data-order="${cat.displayOrder}"
+                                                    th:data-color="${cat.colorCode != null ? cat.colorCode : '#10b981'}"
+                                                    onclick="editCategoryFromRow(this)"
+                                                    title="Edit Tier">
+                                                <i class="bi bi-pencil-fill"></i> Edit
+                                            </button>
+                                            <form th:action="@{'/vendor/theatres/categories/' + ${cat.id} + '/delete'}" method="post" class="d-inline"
+                                                  onsubmit="return confirm('Are you sure you want to delete category ' + this.getAttribute('data-name') + '?');"
+                                                  th:data-name="${cat.categoryName}">
+                                                <input type="hidden" name="theatreId" th:value="${theatre.id}">
+                                                <button type="submit" class="btn btn-outline-danger rounded-pill px-2" title="Delete Tier">
+                                                    <i class="bi bi-trash-fill"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add / Edit Custom Category Form -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm p-4 rounded-4 bg-white sticky-top" style="top: 80px;">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="fw-bold mb-0 text-dark" id="formTitle">Add Custom Tier</h5>
+                        <button type="button" id="cancelEditBtn" class="btn btn-sm btn-link text-muted text-decoration-none d-none" onclick="resetForm()">
+                            <i class="bi bi-x-circle me-1"></i> Cancel Edit
+                        </button>
+                    </div>
+                    <p class="text-muted small mb-3" id="formSubtitle">Add or update seating tiers like Gold, Silver, Platinum, Balcony, Recliner, etc.</p>
+
+                    <form th:action="@{/vendor/theatres/categories/add}" th:object="${categoryDto}" method="post" id="tierForm">
+                        <input type="hidden" th:field="*{theatreId}">
+
+                        <!-- Category Name -->
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Category Name</label>
+                            <input type="text" th:field="*{categoryName}" id="inputCatName" class="form-control" placeholder="e.g. Gold, Silver, Platinum, Balcony" required oninput="updateLivePreview()">
+                            <div class="d-flex flex-wrap gap-1 mt-2">
+                                <span class="badge bg-light text-dark border role-btn" style="cursor:pointer;" onclick="quickSetName('Gold', '#f59e0b', 220, 2)">+ Gold</span>
+                                <span class="badge bg-light text-dark border role-btn" style="cursor:pointer;" onclick="quickSetName('Silver', '#94a3b8', 150, 1)">+ Silver</span>
+                                <span class="badge bg-light text-dark border role-btn" style="cursor:pointer;" onclick="quickSetName('Platinum', '#6366f1', 320, 3)">+ Platinum</span>
+                                <span class="badge bg-light text-dark border role-btn" style="cursor:pointer;" onclick="quickSetName('Recliner', '#ec4899', 450, 4)">+ Recliner</span>
+                                <span class="badge bg-light text-dark border role-btn" style="cursor:pointer;" onclick="quickSetName('Balcony', '#8b5cf6', 200, 5)">+ Balcony</span>
+                                <span class="badge bg-light text-dark border role-btn" style="cursor:pointer;" onclick="quickSetName('VIP Lounge', '#ef4444', 500, 6)">+ VIP</span>
+                            </div>
+                        </div>
+
+                        <!-- Ticket Price -->
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Default Ticket Price (₹)</label>
+                            <input type="number" step="0.01" min="10" th:field="*{defaultPrice}" id="inputCatPrice" class="form-control" placeholder="250.00" required oninput="updateLivePreview()">
+                        </div>
+
+                        <!-- Display Order -->
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Display Order</label>
+                            <input type="number" min="1" th:field="*{displayOrder}" id="inputCatOrder" class="form-control" placeholder="5" value="5">
+                        </div>
+
+                        <!-- Seat Color Selector -->
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold d-flex justify-content-between align-items-center">
+                                <span>Seat Color</span>
+                                <span class="small text-muted font-monospace" id="colorCodeDisplay">#f59e0b</span>
+                            </label>
+                            
+                            <div class="input-group mb-2">
+                                <input type="color" th:field="*{colorCode}" id="inputCatColor" class="form-control form-control-color p-1" value="#f59e0b" title="Choose seat color" oninput="syncColor(this.value)">
+                                <input type="text" id="inputCatColorText" class="form-control font-monospace" placeholder="#f59e0b" value="#f59e0b" oninput="syncColorFromText(this.value)">
+                            </div>
+
+                            <!-- Preset Swatches -->
+                            <div class="d-flex flex-wrap gap-2 pt-1">
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border shadow-sm color-swatch" style="width:28px;height:28px;background-color:#f59e0b;" onclick="syncColor('#f59e0b')" title="Gold"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border shadow-sm color-swatch" style="width:28px;height:28px;background-color:#94a3b8;" onclick="syncColor('#94a3b8')" title="Silver"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border shadow-sm color-swatch" style="width:28px;height:28px;background-color:#6366f1;" onclick="syncColor('#6366f1')" title="Platinum"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border shadow-sm color-swatch" style="width:28px;height:28px;background-color:#ec4899;" onclick="syncColor('#ec4899')" title="Recliner / Pink"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border shadow-sm color-swatch" style="width:28px;height:28px;background-color:#10b981;" onclick="syncColor('#10b981')" title="Emerald"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border shadow-sm color-swatch" style="width:28px;height:28px;background-color:#3b82f6;" onclick="syncColor('#3b82f6')" title="Royal Blue"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border shadow-sm color-swatch" style="width:28px;height:28px;background-color:#ef4444;" onclick="syncColor('#ef4444')" title="Crimson"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border shadow-sm color-swatch" style="width:28px;height:28px;background-color:#8b5cf6;" onclick="syncColor('#8b5cf6')" title="Violet"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border shadow-sm color-swatch" style="width:28px;height:28px;background-color:#d97706;" onclick="syncColor('#d97706')" title="Amber"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border shadow-sm color-swatch" style="width:28px;height:28px;background-color:#0f172a;" onclick="syncColor('#0f172a')" title="Dark Slate"></button>
+                            </div>
+                        </div>
+
+                        <!-- Live Visual Preview -->
+                        <div class="p-3 bg-light rounded-3 mb-4 text-center border">
+                            <div class="text-muted very-small text-uppercase fw-bold mb-2">Live Seating Preview</div>
+                            <div class="d-flex justify-content-center align-items-center gap-3">
+                                <span id="previewBadge" class="badge px-3 py-2 fs-6 rounded-pill shadow-sm" style="background-color: #f59e0b; color: #fff;">
+                                    Gold &bull; ₹220.00
+                                </span>
+                                <div id="previewSeat" class="seat-item seat-available border-2 shadow-sm" style="background-color:#fff; border-color:#f59e0b; color:#0f172a; width:34px; height:34px; display:inline-flex; align-items:center; justify-content:center; border-radius:6px; font-weight:bold;">
+                                    1
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="submitBtn" class="btn btn-danger w-100 py-2 rounded-pill fw-bold shadow-sm">
+                            <i class="bi bi-save me-1"></i> Save Category Tier
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+    <script th:src="@{/js/category-form.js}"></script>
+</body>
+</html>

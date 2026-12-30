@@ -1,0 +1,13 @@
+target/
+logs/
+*.log
+data/
+uploads/
+.env
+*.class
+.idea/
+.metadata/
+.settings/
+.project
+.classpath
+.factorypath

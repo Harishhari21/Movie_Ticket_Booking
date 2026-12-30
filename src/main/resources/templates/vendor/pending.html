@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('Vendor Approval Pending')}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main class="container py-5 my-5 text-center">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-6">
+                <div class="card border-0 shadow-lg p-4 p-md-5 rounded-4 bg-white">
+                    <div class="mb-4">
+                        <i class="bi bi-hourglass-split text-warning display-1"></i>
+                    </div>
+                    <h3 class="fw-bold mb-3">Partner Application Pending Approval</h3>
+                    <p class="text-muted mb-4">
+                        Thank you for applying to partner with <b>Cini Ticket</b>. Your cinema owner/management application is currently undergoing verification by our administration team.
+                    </p>
+                    <div class="alert alert-light border small text-start mb-4">
+                        <div class="fw-bold mb-1"><i class="bi bi-info-circle text-primary me-1"></i> What happens next?</div>
+                        <div>Once an administrator approves your account, you will be able to log in, add your theatres, configure screen seating layouts, and publish show schedules.</div>
+                    </div>
+                    <div class="d-flex justify-content-center gap-3">
+                        <a th:href="@{/login}" class="btn btn-outline-secondary rounded-pill px-4">Back to Login</a>
+                        <a th:href="@{/}" class="btn btn-danger rounded-pill px-4">Go to Homepage</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+</body>
+</html>

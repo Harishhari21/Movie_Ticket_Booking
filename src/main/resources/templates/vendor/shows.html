@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('Show Schedules - Vendor Portal')}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main class="container py-4 my-3">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1 text-dark"><i class="bi bi-calendar-event text-danger me-2"></i>Show Schedules</h3>
+                <p class="text-muted small mb-0">Schedule movie screenings across your theatre auditoriums</p>
+            </div>
+            <a th:href="@{/vendor/shows/add}" class="btn btn-danger rounded-pill px-4">
+                <i class="bi bi-plus-circle me-1"></i> Schedule New Show
+            </a>
+        </div>
+
+        <!-- Alerts -->
+        <div class="alert alert-danger py-2" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+        <div class="alert alert-success py-2" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white" th:if="${!shows.isEmpty()}">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Movie</th>
+                            <th>Theatre & Screen</th>
+                            <th>Show Date</th>
+                            <th>Timings (Start - End)</th>
+                            <th>Seats Booked</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="s : ${shows}" th:with="st=${seatStatsMap.get(s.id)}">
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <img th:src="${s.movie.posterUrl}" th:alt="${s.movie.title}" class="rounded-2" style="width: 40px; height: 55px; object-fit: cover;">
+                                    <div>
+                                        <b class="text-dark d-block" th:text="${s.movie.title}">Movie Title</b>
+                                        <span class="badge bg-light text-dark border small" th:text="${s.movie.language.languageName}">Language</span>
+                                        <span class="text-muted small" th:text="${s.movie.durationMinutes} + 'm'">150m</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="fw-semibold text-dark" th:text="${s.theatre.theatreName}">Theatre Name</span>
+                                <span class="d-block text-muted small" th:text="${s.screen.screenName} + ' (' + ${s.screen.screenType.displayName} + ')'">Screen</span>
+                            </td>
+                            <td class="fw-semibold text-dark" th:text="${#temporals.format(s.showDate, 'EEE, dd MMM yyyy')}">31 Aug 2026</td>
+                            <td>
+                                <span class="fw-bold text-danger fs-6" th:text="${#temporals.format(s.startTime, 'hh:mm a')}">10:00 AM</span>
+                                <span class="text-muted small">&bull; Ends <span th:text="${#temporals.format(s.endTime, 'hh:mm a')}">01:15 PM</span></span>
+                            </td>
+                            <td>
+                                <div class="small fw-bold text-dark">
+                                    <span class="text-success" th:text="${st != null ? st.bookedSeats : 0}">0</span> /
+                                    <span th:text="${st != null ? st.totalSeats : s.screen.totalSeats}">0</span>
+                                    <span class="text-muted fw-normal">Booked</span>
+                                </div>
+                                <div class="progress my-1" style="height: 5px; width: 120px;">
+                                    <div class="progress-bar bg-success" role="progressbar"
+                                         th:style="'width: ' + ${st != null ? st.bookedPercentage : 0} + '%'"></div>
+                                </div>
+                                <div class="d-flex flex-wrap gap-1 very-small">
+                                    <span class="badge bg-light text-dark border" th:text="${(st != null ? st.availableSeats : 0) + ' Free'}">0 Free</span>
+                                    <span class="badge bg-dark text-white" th:if="${st != null and st.blockedSeats > 0}" th:text="${st.blockedSeats + ' Blocked'}">0 Blocked</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-success" th:if="${s.active}">ACTIVE</span>
+                                <span class="badge bg-secondary" th:if="${!s.active}">CANCELLED</span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                                    <a th:href="@{'/vendor/shows/' + ${s.id} + '/seats'}"
+                                       class="btn btn-sm btn-outline-primary rounded-pill px-3 text-nowrap">
+                                        <i class="bi bi-grid-3x3 me-1"></i> Seats / Block
+                                    </a>
+                                    <form th:if="${s.active and s.startTime.isAfter(now)}"
+                                          th:action="@{'/vendor/shows/cancel/' + ${s.id}}" method="post"
+                                          onsubmit="return confirm('Are you sure you want to cancel this show? All booked customer tickets for this show will also be cancelled and refunded.');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 text-nowrap">
+                                            <i class="bi bi-x-circle me-1"></i> Cancel
+                                        </button>
+                                    </form>
+                                    <button th:if="${!s.active or !s.startTime.isAfter(now)}"
+                                            type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 text-nowrap" disabled
+                                            th:title="${!s.active} ? 'Show is already cancelled' : 'Cannot cancel after show has started or completed'">
+                                        <i class="bi bi-x-circle me-1"></i>
+                                        <span th:text="${!s.active} ? 'Cancelled' : 'Cancel'">Cancel</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="alert alert-light text-center py-5 border shadow-sm rounded-4" th:if="${shows.isEmpty()}">
+            <i class="bi bi-calendar-x text-muted display-4 d-block mb-3"></i>
+            <h5>No shows scheduled yet</h5>
+            <p class="text-muted">Schedule your first movie show and start accepting customer ticket bookings.</p>
+            <a th:href="@{/vendor/shows/add}" class="btn btn-danger rounded-pill px-4">Schedule Show</a>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+</body>
+</html>

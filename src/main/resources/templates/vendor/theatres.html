@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('My Theatres - Vendor Portal')}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main class="container py-4 my-3">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1 text-dark"><i class="bi bi-building text-danger me-2"></i>My Theatres</h3>
+                <p class="text-muted small mb-0">Manage your cinema locations, pricing tiers, and screens</p>
+            </div>
+            <a th:href="@{/vendor/theatres/add}" class="btn btn-danger rounded-pill px-4">
+                <i class="bi bi-plus-circle me-1"></i> Add New Theatre
+            </a>
+        </div>
+
+        <!-- Alerts -->
+        <div class="alert alert-danger py-2" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+        <div class="alert alert-success py-2" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+        <div class="row g-4" th:if="${!theatres.isEmpty()}">
+            <div class="col-md-6 col-lg-4" th:each="t : ${theatres}">
+                <div class="card border-0 shadow-sm p-4 rounded-4 bg-white h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge" th:classappend="${t.active} ? 'bg-success' : 'bg-secondary'" th:text="${t.active} ? 'ACTIVE' : 'INACTIVE'">ACTIVE</span>
+                            <span class="badge bg-light text-dark border"><i class="bi bi-geo-alt me-1 text-danger"></i><span th:text="${t.city.cityName}">City</span></span>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-1" th:text="${t.theatreName}">Theatre Name</h5>
+                        <p class="text-muted small mb-3" th:text="${t.addressLine} + ', ' + ${t.stateName} + ' - ' + ${t.pincode}">Address</p>
+                        <p class="small text-secondary mb-3"><i class="bi bi-telephone me-1"></i> <span th:text="${t.contactPhone}">Phone</span></p>
+
+                        <div class="p-3 bg-light rounded-3 mb-3 small">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Configured Screens:</span>
+                                <b class="text-dark" th:text="${#lists.size(t.screens)}">2</b>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Default Tiers:</span>
+                                <b class="text-dark" th:text="${#lists.size(t.seatCategories.?[screen == null])}">4</b>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-column gap-2 pt-3 border-top">
+                        <a th:href="@{'/vendor/screens?theatreId=' + ${t.id}}" class="btn btn-outline-primary btn-sm rounded-pill w-100">
+                            <i class="bi bi-display me-1"></i> Screens (<span th:text="${#lists.size(t.screens)}">0</span>)
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-light text-center py-5 border shadow-sm rounded-4" th:if="${theatres.isEmpty()}">
+            <i class="bi bi-building-add text-muted display-4 d-block mb-3"></i>
+            <h5>No theatres added yet</h5>
+            <p class="text-muted">Add your first theatre facility to start creating screens and scheduling shows.</p>
+            <a th:href="@{/vendor/theatres/add}" class="btn btn-danger rounded-pill px-4">Add Theatre</a>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+</body>
+</html>

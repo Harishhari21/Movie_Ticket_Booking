@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('Vendor Partner Registration')}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main class="container py-5 my-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-7">
+                <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-building-gear text-primary display-4"></i>
+                        <h3 class="fw-bold mt-2">Cinema / Theatre Partner Registration</h3>
+                        <p class="text-muted small">List your theatres, configure screens, schedule shows, and sell tickets on Cini Ticket</p>
+                    </div>
+
+                    <div class="alert alert-danger py-2 small" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+                    <form th:action="@{/vendor/register}" th:object="${vendorRegisterDto}" method="post">
+                        <h6 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="bi bi-person me-2"></i>Contact Person Details</h6>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Full Name</label>
+                                <input type="text" th:field="*{fullName}" class="form-control" placeholder="Contact Person Name" required>
+                                <div class="text-danger small" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Email Address</label>
+                                <input type="email" th:field="*{email}" class="form-control" placeholder="business@cinemas.com" required>
+                                <div class="text-danger small" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-12">
+                                <label class="form-label small fw-bold">Phone Number (10 digits)</label>
+                                <input type="tel" th:field="*{phoneNumber}" class="form-control" placeholder="9876543210" required>
+                                <div class="text-danger small" th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}"></div>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Account Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                                    <input type="password" th:field="*{password}" id="vendor-password" class="form-control" placeholder="At least 6 characters" required>
+                                    <button class="btn btn-outline-secondary toggle-password-btn" type="button" data-target="vendor-password" title="Show / Hide Password">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="text-danger small" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Confirm Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-lock-fill"></i></span>
+                                    <input type="password" th:field="*{confirmPassword}" id="vendor-confirm-password" class="form-control" placeholder="Re-enter password" required>
+                                    <button class="btn btn-outline-secondary toggle-password-btn" type="button" data-target="vendor-confirm-password" title="Show / Hide Confirm Password">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="text-danger small" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                            </div>
+                        </div>
+
+                        <h6 class="fw-bold text-dark border-bottom pb-2 mb-3"><i class="bi bi-building me-2"></i>Business / Cinema Profile</h6>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Business / Company Name</label>
+                            <input type="text" th:field="*{businessName}" class="form-control" placeholder="e.g. Royal Multiplex Pvt Ltd" required>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('businessName')}" th:errors="*{businessName}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Business Registration / GST / License No.</label>
+                            <input type="text" th:field="*{businessRegistrationNo}" class="form-control" placeholder="e.g. CIN-U92100TG2023PTC123456" required>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('businessRegistrationNo')}" th:errors="*{businessRegistrationNo}"></div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold">Registered Office Address</label>
+                            <textarea th:field="*{businessAddress}" class="form-control" rows="2" placeholder="Full official address with city and pincode" required></textarea>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('businessAddress')}" th:errors="*{businessAddress}"></div>
+                        </div>
+
+                        <div class="alert alert-info py-2 small mb-4">
+                            <i class="bi bi-info-circle-fill me-1"></i> Note: All vendor accounts are submitted for Administrator verification prior to activation.
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2 rounded-pill fw-bold mb-3 shadow-sm">
+                            <i class="bi bi-send-check me-1"></i> Submit Vendor Application
+                        </button>
+                    </form>
+
+                    <div class="text-center small text-muted">
+                        Already registered as a partner? <a th:href="@{/login}" class="text-primary fw-bold">Sign In here</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('Movie Catalog - Admin')}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main class="container py-4 my-3">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1 text-dark"><i class="bi bi-film text-danger me-2"></i>Central Movie Catalog</h3>
+                <p class="text-muted small mb-0">Manage global movies, synopsis, posters, certificates, and runtime</p>
+            </div>
+            <a th:href="@{/admin/movies/add}" class="btn btn-danger rounded-pill px-4">
+                <i class="bi bi-plus-circle me-1"></i> Add New Movie
+            </a>
+        </div>
+
+        <!-- Alerts -->
+        <div class="alert alert-danger py-2" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+        <div class="alert alert-success py-2" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Movie</th>
+                            <th>Language & Cert</th>
+                            <th>Duration</th>
+                            <th>Release Date</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="m : ${movies}">
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <img th:src="${m.posterUrl != null ? m.posterUrl : 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=600&q=80'}" 
+                                         th:alt="${m.title}" class="rounded-2" style="width: 45px; height: 60px; object-fit: cover;">
+                                    <div>
+                                        <b class="text-dark d-block fs-6" th:text="${m.title}">Movie Title</b>
+                                        <span class="text-muted small" th:text="${m.director}">Director</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border" th:text="${m.language.languageName}">Telugu</span>
+                                <span class="badge bg-dark" th:text="${m.certificate}">UA</span>
+                            </td>
+                            <td th:text="${m.durationMinutes} + ' mins'">150 mins</td>
+                            <td th:text="${#temporals.format(m.releaseDate, 'dd MMM yyyy')}">31 Aug 2026</td>
+                            <td>
+                                <span class="badge" 
+                                      th:classappend="${m.status.name() == 'NOW_SHOWING' ? 'bg-success' : (m.status.name() == 'UPCOMING' ? 'bg-primary' : 'bg-secondary')}"
+                                      th:text="${m.status}">NOW_SHOWING</span>
+                            </td>
+                            <td class="text-end">
+                                <a th:href="@{'/admin/movies/' + ${m.id} + '/edit'}" class="btn btn-outline-dark btn-sm rounded-pill me-1">
+                                    <i class="bi bi-pencil-square"></i> Edit
+                                </a>
+                                <form th:if="${m.status.name() != 'INACTIVE'}" th:action="@{'/admin/movies/' + ${m.id} + '/delete'}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Deactivate this movie?')">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+</body>
+</html>

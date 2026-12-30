@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('Screen Tiers & Pricing - ' + ${screen.screenName})}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main class="container py-4 my-3">
+        <!-- Header -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h3 class="fw-bold mb-1 text-dark">
+                    <i class="bi bi-palette text-danger me-2"></i>Screen Tiers, Colors &amp; Row Pricing
+                </h3>
+                <p class="text-muted small mb-0">
+                    <span class="fw-bold text-primary" th:text="${screen.screenName}">Screen 1</span> &bull;
+                    <span th:text="${screen.screenType.displayName}">2D</span> &bull;
+                    <span th:text="${screen.theatre.theatreName}">Theatre</span> &bull;
+                    <span th:text="${screen.totalSeats}">48</span> Seats
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a th:href="@{'/vendor/screens/' + ${screen.id} + '/layout'}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                    <i class="bi bi-grid-3x3 me-1"></i> View Seat Layout
+                </a>
+                <a th:href="@{'/vendor/screens?theatreId=' + ${screen.theatre.id}}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                    Back to Screens
+                </a>
+            </div>
+        </div>
+
+        <!-- Per-Screen Scope Info -->
+        <div class="alert alert-info py-2 small rounded-3 mb-4">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            <b>Screen-Specific Settings:</b> Colors, base prices, and row assignments here apply <b>only to <span th:text="${screen.screenName}">this screen</span></b>.
+            Color updates appear immediately on layouts; price and row updates automatically sync to unbooked seats on upcoming active shows.
+            <b>Display Order</b> controls front-to-back sequence (<code>1</code> = Front rows near screen &rarr; highest = Back rows).
+        </div>
+
+        <!-- Alerts -->
+        <div class="alert alert-danger py-2 alert-dismissible fade show" th:if="${errorMessage}">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div class="alert alert-success py-2 alert-dismissible fade show" th:if="${successMessage}">
+            <i class="bi bi-check-circle-fill me-2"></i><span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Column: Screen Tiers + Row Assignments -->
+            <div class="col-lg-7 d-flex flex-column gap-4">
+                <!-- Configured Categories for This Screen -->
+                <div class="card border-0 shadow-sm p-3 p-md-4 rounded-4 bg-white">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0 text-dark">
+                            Tiers for <span class="text-danger" th:text="${screen.screenName}">Screen 1</span>
+                        </h5>
+                        <span class="badge bg-light text-muted border" th:text="${categories.size()} + ' Tiers'">4 Tiers</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Tier / Category</th>
+                                    <th>Seat Color</th>
+                                    <th class="text-end">Base Price (₹)</th>
+                                    <th class="text-center">Order</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="cat : ${categories}">
+                                    <td>
+                                        <span class="badge px-3 py-2 fs-6 shadow-sm rounded-pill"
+                                              th:style="'background-color: ' + ${cat.colorCode != null ? cat.colorCode : '#10b981'} + '; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.3);'"
+                                              th:text="${cat.categoryName}">Silver</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="d-inline-block rounded-circle border shadow-sm"
+                                                  th:style="'width: 22px; height: 22px; background-color: ' + ${cat.colorCode != null ? cat.colorCode : '#10b981'}"></span>
+                                            <span class="font-monospace small text-muted" th:text="${cat.colorCode != null ? cat.colorCode : '#10b981'}">#94a3b8</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-end fw-bold text-success fs-5">
+                                        ₹<span th:text="${#numbers.formatDecimal(cat.defaultPrice, 1, 2)}">150.00</span>
+                                    </td>
+                                    <td class="text-center text-muted fw-semibold" th:text="${cat.displayOrder}">1</td>
+                                    <td class="text-end">
+                                        <div class="btn-group btn-group-sm">
+                                            <button type="button" class="btn btn-outline-primary rounded-pill px-2 me-1"
+                                                    th:data-name="${cat.categoryName}"
+                                                    th:data-price="${cat.defaultPrice}"
+                                                    th:data-order="${cat.displayOrder}"
+                                                    th:data-color="${cat.colorCode != null ? cat.colorCode : '#10b981'}"
+                                                    onclick="editCategoryFromRow(this)"
+                                                    title="Edit Tier">
+                                                <i class="bi bi-pencil-fill"></i> Edit
+                                            </button>
+                                            <form th:action="@{'/vendor/screens/' + ${screen.id} + '/categories/' + ${cat.id} + '/delete'}" method="post" class="d-inline"
+                                                  onsubmit="return confirm('Delete tier ' + this.getAttribute('data-name') + ' from this screen?');"
+                                                  th:data-name="${cat.categoryName}">
+                                                <button type="submit" class="btn btn-outline-danger rounded-pill px-2" title="Delete Tier">
+                                                    <i class="bi bi-trash-fill"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Simple Range-Based Row Assignment (Easy for 5 to 26+ rows) -->
+                <div class="card border-0 shadow-sm p-3 p-md-4 rounded-4 bg-white">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-0 text-dark">Row Tier Assignment</h5>
+                            <p class="text-muted small mb-0">
+                                Row <b>A</b> is closest to screen &bull; Pick a row range below or click chips to select rows
+                            </p>
+                        </div>
+                        <form th:action="@{'/vendor/screens/' + ${screen.id} + '/categories/auto-distribute'}" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill px-3" title="Auto-assign rows A..Z evenly from lowest to highest Display Order">
+                                <i class="bi bi-magic me-1"></i> Auto-Distribute by Order
+                            </button>
+                        </form>
+                    </div>
+
+                    <div th:if="${!rowCategoryMap.isEmpty()}">
+                        <!-- Quick Tier Range Form (1-Step Apply & Save) -->
+                        <form th:action="@{'/vendor/screens/' + ${screen.id} + '/categories/assign-rows'}" method="post" id="rangeAssignForm"
+                              class="p-3 bg-light border rounded-3 mb-3">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-6 col-sm-3">
+                                    <label class="form-label very-small fw-bold text-muted mb-1">From Row</label>
+                                    <select id="rangeFromRow" class="form-select form-select-sm">
+                                        <option th:each="entry : ${rowCategoryMap}" th:value="${entry.key}" th:text="'Row ' + ${entry.key}">Row A</option>
+                                    </select>
+                                </div>
+                                <div class="col-6 col-sm-3">
+                                    <label class="form-label very-small fw-bold text-muted mb-1">To Row</label>
+                                    <select id="rangeToRow" class="form-select form-select-sm">
+                                        <option th:each="entry : ${rowCategoryMap}" th:value="${entry.key}" th:text="'Row ' + ${entry.key}">Row A</option>
+                                    </select>
+                                </div>
+                                <div class="col-12 col-sm-4">
+                                    <label class="form-label very-small fw-bold text-muted mb-1">Assign Tier</label>
+                                    <select id="rangeCategoryId" class="form-select form-select-sm">
+                                        <option th:each="cat : ${categories}"
+                                                th:value="${cat.id}"
+                                                th:text="${cat.categoryName} + ' (₹' + ${#numbers.formatDecimal(cat.defaultPrice, 1, 0)} + ')'">
+                                            Silver (₹100)
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="col-12 col-sm-2">
+                                    <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold rounded-pill py-1">
+                                        Apply
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="rangeHiddenInputs"></div>
+                        </form>
+
+                        <!-- Grouped Current Allocation Summary -->
+                        <div class="mb-3">
+                            <div class="very-small fw-bold text-muted text-uppercase mb-2">Current Row Summary</div>
+                            <div id="rowSummaryBadges" class="d-flex flex-wrap gap-2"></div>
+                        </div>
+
+                        <!-- Compact Interactive Visual Row Chips -->
+                        <div>
+                            <div class="very-small fw-bold text-muted text-uppercase mb-2">
+                                Visual Row Map <span class="fw-normal text-lowercase">(click 1st row &amp; 2nd row to set range)</span>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2" id="rowChipGrid">
+                                <button type="button"
+                                        th:each="entry : ${rowCategoryMap}"
+                                        class="btn btn-sm fw-bold rounded-3 row-map-chip px-2 py-1"
+                                        th:data-row="${entry.key}"
+                                        th:data-cat-id="${entry.value.id}"
+                                        th:data-cat-name="${entry.value.categoryName}"
+                                        th:data-cat-price="${#numbers.formatDecimal(entry.value.defaultPrice, 1, 0)}"
+                                        th:data-cat-color="${entry.value.colorCode != null ? entry.value.colorCode : '#10b981'}"
+                                        th:data-seats="${rowSeatCounts.get(entry.key)}"
+                                        th:style="'border: 2px solid ' + (${entry.value.colorCode != null ? entry.value.colorCode : '#10b981'}) + '; background-color: #fff; color: #0f172a; min-width: 44px;'"
+                                        th:title="'Row ' + ${entry.key} + ' (' + ${rowSeatCounts.get(entry.key)} + ' seats) — ' + ${entry.value.categoryName} + ' ₹' + ${#numbers.formatDecimal(entry.value.defaultPrice, 1, 0)}"
+                                        th:text="${entry.key}">
+                                    A
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Add / Edit Custom Tier for This Screen -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm p-3 p-md-4 rounded-4 bg-white sticky-top" style="top: 80px;">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="fw-bold mb-0 text-dark" id="formTitle">Add Custom Tier</h5>
+                        <button type="button" id="cancelEditBtn" class="btn btn-sm btn-link text-muted text-decoration-none d-none"
+                                th:attr="onclick='resetForm(' + (${categories.size()} + 1) + ')'">
+                            <i class="bi bi-x-circle me-1"></i> Cancel Edit
+                        </button>
+                    </div>
+                    <p class="text-muted small mb-3" id="formSubtitle">
+                        Add or update tiers exclusively for <b th:text="${screen.screenName}">this screen</b>.
+                    </p>
+
+                    <form th:action="@{'/vendor/screens/' + ${screen.id} + '/categories/add'}" th:object="${categoryDto}" method="post" id="tierForm">
+                        <input type="hidden" th:field="*{theatreId}">
+                        <input type="hidden" th:field="*{screenId}">
+
+                        <!-- Category Name -->
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Category Name</label>
+                            <input type="text" th:field="*{categoryName}" id="inputCatName" class="form-control" placeholder="e.g. Gold, Silver, Platinum, Recliner" required oninput="updateLivePreview()">
+                            <div class="d-flex flex-wrap gap-1 mt-2">
+                                <span class="badge bg-light text-dark border role-btn" style="cursor:pointer;" onclick="quickSetName('Silver', '#94a3b8', 150, 1)">+ Silver</span>
+                                <span class="badge bg-light text-dark border role-btn" style="cursor:pointer;" onclick="quickSetName('Gold', '#f59e0b', 220, 2)">+ Gold</span>
+                                <span class="badge bg-light text-dark border role-btn" style="cursor:pointer;" onclick="quickSetName('Platinum', '#6366f1', 320, 3)">+ Platinum</span>
+                                <span class="badge bg-light text-dark border role-btn" style="cursor:pointer;" onclick="quickSetName('Recliner', '#ec4899', 450, 4)">+ Recliner</span>
+                                <span class="badge bg-light text-dark border role-btn" style="cursor:pointer;" onclick="quickSetName('Balcony', '#8b5cf6', 200, 5)">+ Balcony</span>
+                                <span class="badge bg-light text-dark border role-btn" style="cursor:pointer;" onclick="quickSetName('VIP Lounge', '#ef4444', 500, 6)">+ VIP</span>
+                            </div>
+                        </div>
+
+                        <!-- Ticket Price -->
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Default Ticket Price (₹)</label>
+                            <input type="number" step="0.01" min="10" th:field="*{defaultPrice}" id="inputCatPrice" class="form-control" placeholder="250.00" required oninput="updateLivePreview()">
+                        </div>
+
+                        <!-- Display Order -->
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Display Order</label>
+                            <input type="number" min="1" th:field="*{displayOrder}" id="inputCatOrder" class="form-control" placeholder="1">
+                            <div class="form-text very-small">
+                                1 = Front rows closest to screen (e.g. Silver), higher = Back rows (e.g. Recliner).
+                            </div>
+                        </div>
+
+                        <!-- Seat Color Selector -->
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold d-flex justify-content-between align-items-center">
+                                <span>Seat Color</span>
+                                <span class="small text-muted font-monospace" id="colorCodeDisplay">#f59e0b</span>
+                            </label>
+
+                            <div class="input-group mb-2">
+                                <input type="color" th:field="*{colorCode}" id="inputCatColor" class="form-control form-control-color p-1" value="#f59e0b" title="Choose seat color" oninput="syncColor(this.value)">
+                                <input type="text" id="inputCatColorText" class="form-control font-monospace" placeholder="#f59e0b" value="#f59e0b" oninput="syncColorFromText(this.value)">
+                            </div>
+
+                            <!-- Preset Swatches -->
+                            <div class="d-flex flex-wrap gap-2 pt-1">
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border shadow-sm color-swatch" style="width:28px;height:28px;background-color:#f59e0b;" onclick="syncColor('#f59e0b')" title="Gold"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border shadow-sm color-swatch" style="width:28px;height:28px;background-color:#94a3b8;" onclick="syncColor('#94a3b8')" title="Silver"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border shadow-sm color-swatch" style="width:28px;height:28px;background-color:#6366f1;" onclick="syncColor('#6366f1')" title="Platinum"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border shadow-sm color-swatch" style="width:28px;height:28px;background-color:#ec4899;" onclick="syncColor('#ec4899')" title="Recliner / Pink"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border shadow-sm color-swatch" style="width:28px;height:28px;background-color:#10b981;" onclick="syncColor('#10b981')" title="Emerald"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border shadow-sm color-swatch" style="width:28px;height:28px;background-color:#3b82f6;" onclick="syncColor('#3b82f6')" title="Royal Blue"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border shadow-sm color-swatch" style="width:28px;height:28px;background-color:#ef4444;" onclick="syncColor('#ef4444')" title="Crimson"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border shadow-sm color-swatch" style="width:28px;height:28px;background-color:#8b5cf6;" onclick="syncColor('#8b5cf6')" title="Violet"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border shadow-sm color-swatch" style="width:28px;height:28px;background-color:#d97706;" onclick="syncColor('#d97706')" title="Amber"></button>
+                                <button type="button" class="btn btn-sm p-0 rounded-circle border shadow-sm color-swatch" style="width:28px;height:28px;background-color:#0f172a;" onclick="syncColor('#0f172a')" title="Dark Slate"></button>
+                            </div>
+                        </div>
+
+                        <!-- Live Visual Preview -->
+                        <div class="p-3 bg-light rounded-3 mb-4 text-center border">
+                            <div class="text-muted very-small text-uppercase fw-bold mb-2">Live Seating Preview</div>
+                            <div class="d-flex justify-content-center align-items-center gap-3">
+                                <span id="previewBadge" class="badge px-3 py-2 fs-6 rounded-pill shadow-sm" style="background-color: #f59e0b; color: #fff;">
+                                    Gold &bull; ₹220.00
+                                </span>
+                                <div id="previewSeat" class="seat-item seat-available border-2 shadow-sm" style="background-color:#fff; border-color:#f59e0b; color:#0f172a; width:34px; height:34px; display:inline-flex; align-items:center; justify-content:center; border-radius:6px; font-weight:bold;">
+                                    1
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="submitBtn" class="btn btn-danger w-100 py-2 rounded-pill fw-bold shadow-sm">
+                            <i class="bi bi-save me-1"></i> Save Category Tier
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+    <script th:src="@{/js/category-form.js}"></script>
+    <script>
+        // Simple Range Selection & Summary Chips for Row Tier Assignment
+        document.addEventListener('DOMContentLoaded', () => {
+            const chips = Array.from(document.querySelectorAll('.row-map-chip'));
+            const fromSel = document.getElementById('rangeFromRow');
+            const toSel = document.getElementById('rangeToRow');
+            const catSel = document.getElementById('rangeCategoryId');
+            const form = document.getElementById('rangeAssignForm');
+            const hiddenBox = document.getElementById('rangeHiddenInputs');
+            const summaryBox = document.getElementById('rowSummaryBadges');
+            if (!chips.length || !fromSel || !toSel || !form) return;
+
+            const rowNames = chips.map(c => c.getAttribute('data-row'));
+            let pickStart = null;
+
+            function buildSummary() {
+                if (!summaryBox) return;
+                const groups = [];
+                chips.forEach(c => {
+                    const row = c.getAttribute('data-row');
+                    const name = c.getAttribute('data-cat-name');
+                    const price = c.getAttribute('data-cat-price');
+                    const color = c.getAttribute('data-cat-color');
+                    const last = groups[groups.length - 1];
+                    if (last && last.name === name) {
+                        last.end = row;
+                        last.count++;
+                    } else {
+                        groups.push({ start: row, end: row, name, price, color, count: 1 });
+                    }
+                });
+                summaryBox.innerHTML = groups.map(g => {
+                    const rangeText = g.start === g.end ? `Row ${g.start}` : `Rows ${g.start}–${g.end}`;
+                    return `<span class="badge rounded-pill px-3 py-2 shadow-sm" style="background:${g.color}; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,0.3);">` +
+                           `${rangeText}: ${g.name} (₹${g.price})</span>`;
+                }).join('');
+            }
+
+            function highlightSelection() {
+                const i1 = rowNames.indexOf(fromSel.value);
+                const i2 = rowNames.indexOf(toSel.value);
+                const lo = Math.min(i1, i2);
+                const hi = Math.max(i1, i2);
+                chips.forEach((c, idx) => {
+                    const color = c.getAttribute('data-cat-color') || '#10b981';
+                    const softBg = (color.startsWith('#') && color.length === 7) ? (color + '22') : '#f8fafc';
+                    if (idx >= lo && idx <= hi) {
+                        c.style.backgroundColor = color;
+                        c.style.color = '#ffffff';
+                        c.style.boxShadow = '0 0 0 2px #0f172a';
+                    } else {
+                        c.style.backgroundColor = softBg;
+                        c.style.color = '#0f172a';
+                        c.style.boxShadow = 'none';
+                    }
+                });
+            }
+
+            chips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const row = chip.getAttribute('data-row');
+                    if (pickStart === null) {
+                        pickStart = row;
+                        fromSel.value = row;
+                        toSel.value = row;
+                    } else {
+                        const a = rowNames.indexOf(pickStart);
+                        const b = rowNames.indexOf(row);
+                        fromSel.value = rowNames[Math.min(a, b)];
+                        toSel.value = rowNames[Math.max(a, b)];
+                        pickStart = null;
+                    }
+                    highlightSelection();
+                });
+            });
+
+            fromSel.addEventListener('change', () => { pickStart = null; highlightSelection(); });
+            toSel.addEventListener('change', () => { pickStart = null; highlightSelection(); });
+
+            form.addEventListener('submit', () => {
+                hiddenBox.innerHTML = '';
+                const i1 = rowNames.indexOf(fromSel.value);
+                const i2 = rowNames.indexOf(toSel.value);
+                const lo = Math.min(i1, i2);
+                const hi = Math.max(i1, i2);
+                const chosenCatId = catSel.value;
+                for (let idx = lo; idx <= hi; idx++) {
+                    const inp = document.createElement('input');
+                    inp.type = 'hidden';
+                    inp.name = 'row_' + rowNames[idx];
+                    inp.value = chosenCatId;
+                    hiddenBox.appendChild(inp);
+                }
+            });
+
+            buildSummary();
+            highlightSelection();
+        });
+    </script>
+</body>
+</html>

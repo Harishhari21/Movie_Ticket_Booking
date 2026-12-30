@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('Add Screen & Auto-Generate Seats')}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main class="container py-5 my-3">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-7">
+                <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-display text-primary me-2"></i>Add Auditorium Screen</h4>
+                        <a th:href="@{/vendor/screens}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Back to List</a>
+                    </div>
+
+                    <div class="alert alert-info py-2 small mb-4 rounded-3">
+                        <i class="bi bi-magic me-1"></i> <b>Automatic Seat Generation:</b> Specify the number of rows and columns. The system will instantly generate all physical seats (A1–A8, B1–B8, etc.) and assign category pricing.
+                    </div>
+
+                    <!-- Alerts -->
+                    <div class="alert alert-danger py-2 small" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+                    <!-- Warning when vendor has not added any theatre yet -->
+                    <div class="alert alert-warning p-4 rounded-4 shadow-sm mb-4" th:if="${theatres == null or theatres.isEmpty()}">
+                        <div class="d-flex align-items-start gap-3">
+                            <i class="bi bi-exclamation-triangle-fill fs-2 text-warning"></i>
+                            <div>
+                                <h5 class="fw-bold text-dark mb-1">No Cinema Facility / Theatre Found</h5>
+                                <p class="small text-muted mb-3">
+                                    Every auditorium screen must belong to a registered cinema theatre. Since your account has no theatres added yet, you must first register your theatre facility.
+                                </p>
+                                <a th:href="@{/vendor/theatres/add}" class="btn btn-danger rounded-pill px-4 fw-bold shadow-sm">
+                                    <i class="bi bi-building-add me-1"></i> Add Your First Theatre First
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form th:action="@{/vendor/screens/add}" th:object="${screenDto}" method="post" th:if="${theatres != null and !theatres.isEmpty()}">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Select Cinema / Theatre</label>
+                            <select th:field="*{theatreId}" class="form-select" required>
+                                <option value="">-- Choose Cinema / Theatre --</option>
+                                <option th:each="t : ${theatres}" th:value="${t.id}" th:text="${t.theatreName} + ' (' + ${t.city.cityName} + ')'">Theatre</option>
+                            </select>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('theatreId')}" th:errors="*{theatreId}"></div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-7">
+                                <label class="form-label small fw-bold">Screen Name</label>
+                                <input type="text" th:field="*{screenName}" class="form-control" placeholder="e.g. Audi 1 (Dolby Atmos)" required>
+                                <div class="text-danger small" th:if="${#fields.hasErrors('screenName')}" th:errors="*{screenName}"></div>
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label small fw-bold">Screen Format</label>
+                                <select th:field="*{screenType}" class="form-select" required>
+                                    <option th:each="st : ${screenTypes}" th:value="${st}" th:text="${st.displayName}">2D</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-light rounded-3 border mb-4">
+                            <h6 class="fw-bold text-dark mb-3"><i class="bi bi-grid-3x3 me-2"></i>Auditorium Capacity Matrix</h6>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <label class="form-label small fw-bold">Number of Rows (1–50: A–Z, AA–AX)</label>
+                                    <input type="number" min="1" max="50" th:field="*{totalRows}" class="form-control" placeholder="6" id="inputRows" required>
+                                    <div class="text-danger small" th:if="${#fields.hasErrors('totalRows')}" th:errors="*{totalRows}"></div>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small fw-bold">Columns per Row (Seats 1, 2, 3...)</label>
+                                    <input type="number" min="1" max="40" th:field="*{totalColumns}" class="form-control" placeholder="8" id="inputCols" required>
+                                    <div class="text-danger small" th:if="${#fields.hasErrors('totalColumns')}" th:errors="*{totalColumns}"></div>
+                                </div>
+                            </div>
+                            <div class="mt-3 text-muted small">
+                                Total seats generated: <b class="text-danger fs-5" id="capacityPreview">48 Seats</b>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2 rounded-pill fw-bold shadow-sm">
+                            <i class="bi bi-cpu-fill me-1"></i> Create Screen & Auto-Generate Seats
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+
+    <script th:if="${theatres != null and !theatres.isEmpty()}">
+        const rowsEl = document.getElementById('inputRows');
+        const colsEl = document.getElementById('inputCols');
+        const capEl = document.getElementById('capacityPreview');
+
+        function updateCap() {
+            const r = parseInt(rowsEl.value) || 0;
+            const c = parseInt(colsEl.value) || 0;
+            capEl.textContent = (r * c) + ' Seats';
+        }
+
+        rowsEl.addEventListener('input', updateCap);
+        colsEl.addEventListener('input', updateCap);
+        updateCap();
+    </script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<th:block th:fragment="cini_navbar">
+
+    <!-- 1. PERMANENT LEFT SIDEBAR NAVBAR (Displayed ALWAYS on Left) -->
+    <aside class="cini-sidebar-permanent" id="ciniPermanentSidebar" th:if="${session.LOGGED_IN_USER != null}">
+        <div>
+            <!-- Sidebar Brand Header -->
+            <div class="sidebar-brand-box d-flex align-items-center justify-content-between">
+                <a class="brand-title mb-0" th:href="@{/}">
+                    <i class="bi bi-film text-danger fs-3"></i>
+                    <span>CINI<b class="text-danger">TICKET</b></span>
+                </a>
+                <button type="button" class="btn btn-sm btn-light d-lg-none" id="closeSidebarBtn" title="Close Menu">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <!-- User Info Badge Card -->
+            <div class="sidebar-user-card-wrap">
+                <div class="sidebar-user-card">
+                    <i class="bi bi-person-circle fs-2 text-danger"></i>
+                    <div class="overflow-hidden">
+                        <div class="user-name text-truncate" th:text="${session.LOGGED_IN_USER.fullName}">User Name</div>
+                        <span class="badge bg-danger text-uppercase" th:if="${session.LOGGED_IN_USER.isAdmin()}" style="font-size: 0.68rem;">System Admin</span>
+                        <span class="badge bg-info text-dark text-uppercase" th:if="${session.LOGGED_IN_USER.isVendor()}" style="font-size: 0.68rem;">Cinema Partner</span>
+                        <span class="badge bg-secondary text-uppercase" th:if="${session.LOGGED_IN_USER.isCustomer()}" style="font-size: 0.68rem;">Customer</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- A. Admin Navigation Links (Pure Black Text, Never Blue!) -->
+            <div th:if="${session.LOGGED_IN_USER.isAdmin()}">
+                <div class="sidebar-section-title">Admin Management</div>
+                <nav class="nav flex-column">
+                    <a th:href="@{/admin/dashboard}" class="sidebar-link">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                    <a th:href="@{/admin/vendors}" class="sidebar-link">
+                        <i class="bi bi-building-check"></i> Vendor Approvals
+                    </a>
+                    <a th:href="@{/admin/movies}" class="sidebar-link">
+                        <i class="bi bi-film"></i> Movie Catalog
+                    </a>
+                    <a th:href="@{/admin/movies/add}" class="sidebar-link">
+                        <i class="bi bi-plus-circle"></i> Add New Movie
+                    </a>
+                    <a th:href="@{/admin/master/cities}" class="sidebar-link">
+                        <i class="bi bi-geo-alt"></i> Master Cities
+                    </a>
+                    <a th:href="@{/admin/users}" class="sidebar-link">
+                        <i class="bi bi-people"></i> Users List
+                    </a>
+                    <a th:href="@{/admin/reports}" class="sidebar-link">
+                        <i class="bi bi-graph-up"></i> Financial Reports
+                    </a>
+                    <a th:href="@{/admin/verify}" class="sidebar-link">
+                        <i class="bi bi-qr-code-scan"></i> Ticket Scanner
+                    </a>
+                </nav>
+            </div>
+
+            <!-- B. Vendor Navigation Links (Pure Black Text, Never Blue!) -->
+            <div th:if="${session.LOGGED_IN_USER.isVendor()}">
+                <div class="sidebar-section-title">Cinema Operations</div>
+                <nav class="nav flex-column">
+                    <a th:href="@{/vendor/dashboard}" class="sidebar-link">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                    <a th:href="@{/vendor/theatres}" class="sidebar-link">
+                        <i class="bi bi-building"></i> My Theatres
+                    </a>
+                    <a th:href="@{/vendor/screens}" class="sidebar-link">
+                        <i class="bi bi-display"></i> Screens & Seats
+                    </a>
+                    <a th:href="@{/vendor/shows}" class="sidebar-link">
+                        <i class="bi bi-calendar-event"></i> Show Schedules
+                    </a>
+                    <a th:href="@{/vendor/shows/add}" class="sidebar-link">
+                        <i class="bi bi-plus-circle"></i> Add New Show
+                    </a>
+                    <a th:href="@{/vendor/verify}" class="sidebar-link">
+                        <i class="bi bi-qr-code-scan"></i> Gate QR Scanner
+                    </a>
+                    <a th:href="@{/vendor/reports}" class="sidebar-link">
+                        <i class="bi bi-graph-up"></i> Financial Reports
+                    </a>
+                </nav>
+            </div>
+
+            <!-- C. Customer / User Navigation Links (Pure Black Text, Never Blue!) -->
+            <div th:if="${session.LOGGED_IN_USER.isCustomer()}">
+                <div class="sidebar-section-title">My Account</div>
+                <nav class="nav flex-column">
+                    <a th:href="@{/movies}" class="sidebar-link">
+                        <i class="bi bi-camera-reels"></i> Browse All Movies
+                    </a>
+                    <a th:href="@{/user/history}" class="sidebar-link">
+                        <i class="bi bi-ticket-perforated"></i> My Bookings & Tickets
+                    </a>
+                    <a th:href="@{/user/dashboard}" class="sidebar-link">
+                        <i class="bi bi-person-badge"></i> Profile & Password
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Sidebar Footer with Logout -->
+        <div class="sidebar-footer">
+            <a th:href="@{/logout}" class="sidebar-logout-btn">
+                <i class="bi bi-box-arrow-right"></i> Sign Out
+            </a>
+        </div>
+    </aside>
+
+    <!-- Mobile Overlay Backdrop -->
+    <div class="sidebar-overlay" id="sidebarOverlay" th:if="${session.LOGGED_IN_USER != null}"></div>
+
+    <!-- 2. TOP HEADER NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark cini-navbar py-2 sticky-top shadow-sm">
+        <div class="container-fluid px-lg-4">
+            <!-- Left Side: Mobile Menu Button + Brand Logo -->
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-outline-light btn-sm rounded-pill px-3 d-lg-none d-flex align-items-center gap-1" 
+                        type="button" id="openMobileSidebarBtn" 
+                        th:if="${session.LOGGED_IN_USER != null}">
+                    <i class="bi bi-list fs-5"></i>
+                    <span class="small fw-semibold">Menu</span>
+                </button>
+
+                <a class="navbar-brand d-flex align-items-center gap-2 mb-0" th:href="@{/}">
+                    <i class="bi bi-film text-danger fs-3"></i>
+                    <span>CINI<b>TICKET</b></span>
+                </a>
+            </div>
+
+            <!-- Mobile Toggle for Top Nav Items -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNavbarContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="topNavbarContent">
+                <!-- Navigation Links -->
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-lg-center ms-lg-3">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/movies}"><i class="bi bi-camera-reels me-1"></i> Movies</a>
+                    </li>
+
+                    <!-- City Selector Button -->
+                    <li class="nav-item ms-lg-2">
+                        <button class="btn btn-sm btn-outline-light d-flex align-items-center gap-1 rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#cityModal">
+                            <i class="bi bi-geo-alt-fill text-danger"></i>
+                            <span th:text="${session.SELECTED_CITY_NAME != null ? session.SELECTED_CITY_NAME : 'Select City'}">Hyderabad</span>
+                            <i class="bi bi-chevron-down small"></i>
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Search Form -->
+                <form class="d-flex me-lg-3 my-2 my-lg-0" th:action="@{/movies}" method="get">
+                    <div class="input-group input-group-sm">
+                        <input class="form-control bg-dark text-white border-secondary" type="search" name="keyword" placeholder="Search movies, theatres..." aria-label="Search">
+                        <button class="btn btn-danger" type="submit"><i class="bi bi-search"></i></button>
+                    </div>
+                </form>
+
+                <!-- Right Side User Dropdown / Auth Links -->
+                <ul class="navbar-nav align-items-lg-center">
+                    <!-- Not Logged In -->
+                    <th:block th:if="${session.LOGGED_IN_USER == null}">
+                        <li class="nav-item me-2">
+                            <a class="btn btn-sm btn-outline-light" th:href="@{/login}">Login</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="btn btn-sm btn-danger dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                Register
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow">
+                                <li><a class="dropdown-item" th:href="@{/register}"><i class="bi bi-person-fill me-2"></i> User Register</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" th:href="@{/vendor/register}"><i class="bi bi-building-gear me-2"></i> Cinema Partner / Vendor</a></li>
+                            </ul>
+                        </li>
+                    </th:block>
+
+                    <!-- Logged In User Profile -->
+                    <th:block th:if="${session.LOGGED_IN_USER != null}">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle text-danger fs-5"></i>
+                                <span class="fw-semibold text-white" th:text="${session.LOGGED_IN_USER.fullName}">User</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow">
+                                <li class="px-3 py-2 border-bottom">
+                                    <div class="fw-bold text-dark text-truncate" th:text="${session.LOGGED_IN_USER.fullName}">User Name</div>
+                                    <small class="text-muted" th:text="${session.LOGGED_IN_USER.email}">user@email.com</small>
+                                </li>
+                                <li th:if="${session.LOGGED_IN_USER.isCustomer()}"><a class="dropdown-item mt-1" th:href="@{/user/dashboard}"><i class="bi bi-person-badge me-2"></i> My Profile</a></li>
+                                <li th:if="${session.LOGGED_IN_USER.isCustomer()}"><a class="dropdown-item" th:href="@{/user/history}"><i class="bi bi-ticket-perforated me-2"></i> My Bookings</a></li>
+                                <li th:if="${session.LOGGED_IN_USER.isAdmin()}"><a class="dropdown-item mt-1" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2 me-2"></i> Admin Dashboard</a></li>
+                                <li th:if="${session.LOGGED_IN_USER.isVendor()}"><a class="dropdown-item mt-1" th:href="@{/vendor/dashboard}"><i class="bi bi-speedometer2 me-2"></i> Vendor Dashboard</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger fw-semibold" th:href="@{/logout}"><i class="bi bi-box-arrow-right me-2"></i> Sign Out</a></li>
+                            </ul>
+                        </li>
+                    </th:block>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Layout Synchronization & Active Link Script -->
+    <script th:if="${session.LOGGED_IN_USER != null}">
+        (function () {
+            // 1. Shift main layout smoothly for the permanent left sidebar on desktop
+            document.body.classList.add("has-portal-sidebar");
+
+            // 2. Highlight current active page in the sidebar
+            var path = window.location.pathname;
+            document.querySelectorAll(".sidebar-link").forEach(function (el) {
+                var href = el.getAttribute("href");
+                if (href && (href === path || (href !== "/" && path.startsWith(href)))) {
+                    el.classList.add("active");
+                }
+            });
+
+            // 3. Mobile sidebar toggle behavior
+            var openBtn = document.getElementById("openMobileSidebarBtn");
+            var closeBtn = document.getElementById("closeSidebarBtn");
+            var sidebar = document.getElementById("ciniPermanentSidebar");
+            var overlay = document.getElementById("sidebarOverlay");
+
+            if (openBtn && sidebar) {
+                openBtn.addEventListener("click", function () {
+                    sidebar.classList.add("show-mobile");
+                    if (overlay) overlay.classList.add("active");
+                });
+            }
+
+            function closeMobileSidebar() {
+                if (sidebar) sidebar.classList.remove("show-mobile");
+                if (overlay) overlay.classList.remove("active");
+            }
+
+            if (closeBtn) closeBtn.addEventListener("click", closeMobileSidebar);
+            if (overlay) overlay.addEventListener("click", closeMobileSidebar);
+        })();
+    </script>
+</th:block>
+</html>

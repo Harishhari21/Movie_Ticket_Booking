@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('Simulated Payment Gateway')}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main class="container py-5 my-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Sandbox Notice Banner -->
+                <div class="alert alert-info py-2 small mb-4 rounded-3 d-flex align-items-center gap-2">
+                    <i class="bi bi-info-circle-fill fs-5"></i>
+                    <div>
+                        <b>Cini Ticket Payment Sandbox (Demo Mode):</b> No real banking/credit card transactions are processed. You can simulate both successful transactions and payment failure states below.
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-white">
+                    <div class="p-4 bg-dark text-white d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="badge bg-danger rounded-pill px-3 py-1 small mb-1">SECURE CHECKOUT</span>
+                            <h5 class="fw-bold mb-0">Total Amount: ₹<span th:text="${#numbers.formatDecimal(booking.totalAmount, 1, 2)}">300.00</span></h5>
+                        </div>
+                        <div class="text-end small">
+                            <span class="text-secondary d-block">Booking Ref:</span>
+                            <span class="text-warning font-monospace fw-bold" th:text="${booking.bookingNumber}">CINI-BK-20260831-1001</span>
+                        </div>
+                    </div>
+
+                    <div class="p-4 p-md-5">
+                        <form th:action="@{/payment/process}" th:object="${paymentRequest}" method="post">
+                            <input type="hidden" th:field="*{bookingId}">
+
+                            <!-- Payment Method Tabs -->
+                            <h6 class="fw-bold text-dark mb-3">1. Select Payment Method</h6>
+                            <ul class="nav nav-pills mb-4 nav-justified bg-light p-2 rounded-3" id="paymentTabs" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active fw-bold" id="upi-tab" data-bs-toggle="pill" data-bs-target="#upi-content" type="button" role="tab" onclick="setPaymentMethod('UPI')">
+                                        <i class="bi bi-qr-code me-2"></i> UPI / QR
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link fw-bold" id="card-tab" data-bs-toggle="pill" data-bs-target="#card-content" type="button" role="tab" onclick="setPaymentMethod('CARD')">
+                                        <i class="bi bi-credit-card-2-front me-2"></i> Credit / Debit Card
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link fw-bold" id="netbank-tab" data-bs-toggle="pill" data-bs-target="#netbank-content" type="button" role="tab" onclick="setPaymentMethod('NET_BANKING')">
+                                        <i class="bi bi-bank me-2"></i> Net Banking
+                                    </button>
+                                </li>
+                            </ul>
+
+                            <input type="hidden" th:field="*{paymentMethod}" id="paymentMethodInput" value="UPI">
+
+                            <!-- Tab Contents -->
+                            <div class="tab-content mb-4 p-3 border rounded-3 bg-light" id="paymentTabContent">
+                                <!-- UPI Tab -->
+                                <div class="tab-pane fade show active" id="upi-content" role="tabpanel">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Virtual Payment Address (VPA) / UPI ID</label>
+                                        <input type="text" th:field="*{upiId}" class="form-control" placeholder="username@okhdfcbank / 9876543210@paytm" value="user@okhdfcbank">
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <span class="badge bg-white text-dark border p-2"><i class="bi bi-google text-primary me-1"></i> GPay</span>
+                                        <span class="badge bg-white text-dark border p-2"><i class="bi bi-phone text-purple me-1"></i> PhonePe</span>
+                                        <span class="badge bg-white text-dark border p-2"><i class="bi bi-wallet2 text-info me-1"></i> Paytm</span>
+                                    </div>
+                                </div>
+
+                                <!-- Card Tab -->
+                                <div class="tab-pane fade" id="card-content" role="tabpanel">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Card Number</label>
+                                        <input type="text" th:field="*{cardNumber}" class="form-control" placeholder="4111 2222 3333 4444" value="4111222233334444">
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <label class="form-label small fw-bold">Expiry Date</label>
+                                            <input type="text" th:field="*{cardExpiry}" class="form-control" placeholder="MM/YY" value="12/28">
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label small fw-bold">CVV</label>
+                                            <input type="password" th:field="*{cardCvv}" class="form-control" placeholder="123" value="123" maxlength="4">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Net Banking Tab -->
+                                <div class="tab-pane fade" id="netbank-content" role="tabpanel">
+                                    <label class="form-label small fw-bold">Select Your Bank</label>
+                                    <select th:field="*{bankName}" class="form-select">
+                                        <option value="HDFC Bank">HDFC Bank</option>
+                                        <option value="State Bank of India">State Bank of India</option>
+                                        <option value="ICICI Bank">ICICI Bank</option>
+                                        <option value="Axis Bank">Axis Bank</option>
+                                        <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Simulation Sandbox Outcome Selector -->
+                            <h6 class="fw-bold text-dark mb-2">2. Sandbox Simulation Mode</h6>
+                            <div class="p-3 bg-light border rounded-3 mb-4">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" th:field="*{simulatedOutcome}" id="outcomeSuccess" value="SUCCESS" checked>
+                                    <label class="form-check-label fw-bold text-success" for="outcomeSuccess">
+                                        <i class="bi bi-check-circle-fill me-1"></i> Simulate Payment SUCCESS (Generates Confirmed Ticket & QR)
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" th:field="*{simulatedOutcome}" id="outcomeFailed" value="FAILED">
+                                    <label class="form-check-label fw-bold text-danger" for="outcomeFailed">
+                                        <i class="bi bi-x-circle-fill me-1"></i> Simulate Payment FAILURE (Releases locked seats back to Available)
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <button type="submit" class="btn btn-danger btn-lg w-100 py-3 rounded-pill fw-bold shadow">
+                                <i class="bi bi-lock-fill me-1"></i> Pay ₹<span th:text="${#numbers.formatDecimal(booking.totalAmount, 1, 2)}">300.00</span> Now
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+
+    <script>
+        function setPaymentMethod(method) {
+            document.getElementById('paymentMethodInput').value = method;
+        }
+    </script>
+</body>
+</html>

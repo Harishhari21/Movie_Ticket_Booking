@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('Home - Book Movie Tickets Online')}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <!-- Hero Banner -->
+    <section class="hero-banner">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-7">
+                    <span class="badge bg-danger px-3 py-2 rounded-pill mb-3 fw-bold text-uppercase">
+                        <i class="bi bi-stars me-1"></i> Best Cinema Experience
+                    </span>
+                    <h1 class="display-4 fw-black text-white mb-3">
+                        Experience the Magic of Movies at <span class="text-danger">Cini Ticket</span>
+                    </h1>
+                    <p class="lead text-light opacity-75 mb-4">
+                        Book tickets for the latest blockbusters, explore luxury cinema formats, select your favorite seats, and enjoy hassle-free instant QR check-in.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a th:href="@{/movies(status='NOW_SHOWING')}" class="btn btn-danger btn-lg px-4 rounded-pill fw-bold shadow">
+                            <i class="bi bi-play-circle-fill me-2"></i> Book Tickets Now
+                        </a>
+                        <button class="btn btn-outline-light btn-lg px-4 rounded-pill fw-semibold" data-bs-toggle="modal" data-bs-target="#cityModal">
+                            <i class="bi bi-geo-alt-fill text-danger me-1"></i> Change City (<span th:text="${selectedCityName}">City</span>)
+                        </button>
+                    </div>
+                </div>
+                <div class="col-lg-5 d-none d-lg-block text-center">
+                    <img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=600&q=80" 
+                         alt="Cinema Auditorium" class="img-fluid rounded-4 shadow-lg border border-secondary border-opacity-25" style="max-height: 320px; object-fit: cover;">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Container -->
+    <main class="container my-4">
+        <!-- Now Showing Section -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1 text-dark">
+                    <i class="bi bi-film text-danger me-2"></i>Now Showing in <span class="text-danger" th:text="${selectedCityName}">City</span>
+                </h3>
+                <p class="text-muted small mb-0">Catch the latest blockbusters running in theatres near you</p>
+            </div>
+            <a th:href="@{/movies(status='NOW_SHOWING')}" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                See All <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-6 col-md-4 col-lg-3" th:each="movie : ${nowShowingMovies}">
+                <div class="movie-card">
+                    <div class="movie-poster-wrapper">
+                        <img th:src="${movie.posterUrl != null ? movie.posterUrl : 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=600&q=80'}" 
+                             th:alt="${movie.title}" class="movie-poster">
+                        <span class="movie-certificate" th:text="${movie.certificate}">UA</span>
+                    </div>
+                    <div class="movie-card-body">
+                        <div>
+                            <h5 class="movie-title" th:text="${movie.title}">Movie Title</h5>
+                            <div class="movie-meta">
+                                <span class="badge bg-light text-dark border me-1" th:text="${movie.language.languageName}">Telugu</span>
+                                <span th:text="${movie.durationMinutes} + ' mins'">150 mins</span>
+                            </div>
+                            <div class="small text-muted mb-3 text-truncate" th:if="${!movie.genres.isEmpty()}">
+                                <span th:each="g, iter : ${movie.genres}" th:text="${g.genreName} + (${!iter.last} ? ', ' : '')">Action</span>
+                            </div>
+                        </div>
+                        <a th:href="@{'/movie/' + ${movie.id}}" class="btn btn-danger w-100 rounded-pill fw-bold">
+                            <i class="bi bi-ticket-perforated me-1"></i> Book Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12" th:if="${#lists.isEmpty(nowShowingMovies)}">
+                <div class="alert alert-light text-center py-5 border shadow-sm rounded-4">
+                    <i class="bi bi-camera-reels text-muted display-4 d-block mb-3"></i>
+                    <h5>No movies currently showing in this city</h5>
+                    <p class="text-muted">Try selecting a different city or check upcoming releases.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Movies Section -->
+        <div class="d-flex justify-content-between align-items-center mb-4 mt-5">
+            <div>
+                <h3 class="fw-bold mb-1 text-dark">
+                    <i class="bi bi-calendar-check text-primary me-2"></i>Upcoming Releases
+                </h3>
+                <p class="text-muted small mb-0">Get ready for the most anticipated upcoming movies</p>
+            </div>
+            <a th:href="@{/movies?status=UPCOMING}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                Explore All <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-6 col-md-4 col-lg-3" th:each="movie : ${upcomingMovies}">
+                <div class="movie-card">
+                    <div class="movie-poster-wrapper">
+                        <img th:src="${movie.posterUrl != null ? movie.posterUrl : 'https://images.unsplash.com/photo-1518676599649-7c7e30a5f663?auto=format&fit=crop&w=600&q=80'}" 
+                             th:alt="${movie.title}" class="movie-poster">
+                        <span class="movie-certificate" th:text="${movie.certificate}">UA</span>
+                    </div>
+                    <div class="movie-card-body">
+                        <div>
+                            <h5 class="movie-title" th:text="${movie.title}">Movie Title</h5>
+                            <div class="movie-meta">
+                                <span class="badge bg-light text-dark border me-1" th:text="${movie.language.languageName}">Telugu</span>
+                                <span class="text-primary fw-semibold" th:text="'Releasing ' + ${#temporals.format(movie.releaseDate, 'dd MMM yyyy')}">Releasing Date</span>
+                            </div>
+                        </div>
+                        <a th:href="@{'/movie/' + ${movie.id}}"
+                           th:if="${advanceBookingMovieIds != null and advanceBookingMovieIds.contains(movie.id)}"
+                           class="btn btn-outline-danger w-100 rounded-pill fw-bold">
+                            <i class="bi bi-ticket-perforated me-1"></i> Book Advance
+                        </a>
+                        <a th:href="@{'/movie/' + ${movie.id}}"
+                           th:if="${advanceBookingMovieIds == null or !advanceBookingMovieIds.contains(movie.id)}"
+                           class="btn btn-outline-secondary w-100 rounded-pill fw-semibold">
+                            <i class="bi bi-info-circle me-1"></i> View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+</body>
+</html>

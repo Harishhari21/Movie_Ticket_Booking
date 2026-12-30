@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="common_header(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' — Cini Ticket'">Cini Ticket</title>
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom CSS with Cache Buster -->
+    <link rel="stylesheet" th:href="@{/css/style.css(v=3.4)}">
+
+    <!-- Critical Inlined Sidebar & Layout Styles (Zero Cache Issues, 100% Guaranteed Styling) -->
+    <style>
+        /* Left Sidebar Permanent - Always Visible on Left */
+        .cini-sidebar-permanent {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            bottom: 0 !important;
+            width: 250px !important;
+            height: 100vh !important;
+            background-color: #ffffff !important;
+            border-right: 1px solid #e2e8f0 !important;
+            z-index: 1045 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05) !important;
+            overflow-y: auto !important;
+        }
+
+        .sidebar-brand-box {
+            padding: 1.15rem 1.25rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .sidebar-brand-box .brand-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: #0f172a !important;
+            text-decoration: none !important;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sidebar-brand-box .brand-title span {
+            color: #e50914 !important;
+        }
+
+        .sidebar-user-card-wrap {
+            padding: 0.75rem 0.75rem 0.25rem 0.75rem;
+        }
+
+        .sidebar-user-card {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .sidebar-user-card .user-name {
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: #0f172a !important;
+            line-height: 1.2;
+        }
+
+        .sidebar-section-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #64748b !important;
+            padding: 0.75rem 1rem 0.25rem 1rem;
+            margin-bottom: 0;
+        }
+
+        /* Black Text Navigation Links - NEVER Blue! */
+        .sidebar-link {
+            color: #0f172a !important;
+            text-decoration: none !important;
+            font-size: 0.88rem;
+            font-weight: 500;
+            padding: 0.6rem 0.9rem;
+            margin: 0.15rem 0.75rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            transition: all 0.15s ease-in-out;
+            background: transparent;
+        }
+
+        .sidebar-link i {
+            font-size: 1.1rem;
+            width: 22px;
+            text-align: center;
+            color: #475569 !important;
+        }
+
+        .sidebar-link:hover {
+            color: #0f172a !important;
+            background-color: #f1f5f9 !important;
+            text-decoration: none !important;
+            transform: translateX(3px);
+        }
+
+        .sidebar-link:hover i {
+            color: #e50914 !important;
+        }
+
+        .sidebar-link.active {
+            color: #dc2626 !important;
+            background-color: #fee2e2 !important;
+            font-weight: 700 !important;
+            border-left: 4px solid #dc2626 !important;
+        }
+
+        .sidebar-link.active i {
+            color: #dc2626 !important;
+        }
+
+        .sidebar-footer {
+            padding: 1rem;
+            border-top: 1px solid #f1f5f9;
+            background-color: #f8fafc;
+        }
+
+        .sidebar-logout-btn {
+            color: #dc2626 !important;
+            background-color: #ffffff;
+            border: 1px solid #fecaca;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 0.45rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            text-decoration: none !important;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-logout-btn:hover {
+            background-color: #fee2e2;
+            color: #991b1b !important;
+            border-color: #fca5a5;
+            text-decoration: none !important;
+        }
+
+        /* Shift Page Body to the Right for Left Sidebar */
+        @media (min-width: 992px) {
+            body.has-portal-sidebar {
+                padding-left: 250px !important;
+            }
+        }
+
+        /* Mobile Responsive Drawer */
+        @media (max-width: 991.98px) {
+            .cini-sidebar-permanent {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease-in-out;
+            }
+
+            .cini-sidebar-permanent.show-mobile {
+                transform: translateX(0) !important;
+                box-shadow: 10px 0 30px rgba(0, 0, 0, 0.25) !important;
+            }
+
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background-color: rgba(0, 0, 0, 0.5);
+                z-index: 1040;
+            }
+
+            .sidebar-overlay.active {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+</body>
+</html>

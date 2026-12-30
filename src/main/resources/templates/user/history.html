@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('My Bookings & History')}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main class="container py-5 my-3">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1 text-dark"><i class="bi bi-ticket-perforated text-danger me-2"></i>My Bookings History</h3>
+                <p class="text-muted small mb-0">View all your confirmed, upcoming, and past movie tickets</p>
+            </div>
+            <a th:href="@{/movies}" class="btn btn-danger btn-sm rounded-pill px-3">
+                <i class="bi bi-plus-circle me-1"></i> Book New Ticket
+            </a>
+        </div>
+
+        <!-- Alerts -->
+        <div class="alert alert-danger py-2" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+        <div class="alert alert-success py-2" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+        <div class="row g-4" th:if="${!#lists.isEmpty(bookings)}">
+            <div class="col-12" th:each="b : ${bookings}">
+                <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                    <div class="row align-items-center g-3">
+                        <div class="col-lg-6">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="badge bg-success" th:if="${b.bookingStatus.name() == 'CONFIRMED'}">CONFIRMED</span>
+                                <span class="badge bg-danger" th:if="${b.bookingStatus.name() == 'CANCELLED' and !b.showActive}">SHOW CANCELLED &bull; REFUNDED</span>
+                                <span class="badge bg-danger" th:if="${b.bookingStatus.name() == 'CANCELLED' and b.showActive}">CANCELLED & REFUNDED</span>
+                                <span class="badge bg-secondary" th:if="${b.bookingStatus.name() == 'FAILED'}">FAILED</span>
+                                <span class="badge bg-warning text-dark" th:if="${b.bookingStatus.name() == 'PENDING'}">PENDING</span>
+                                <span class="font-monospace text-muted small" th:text="${b.bookingNumber}">CINI-BK-1001</span>
+                            </div>
+                            <div class="alert alert-danger py-1 px-2 small mb-2" th:if="${b.bookingStatus.name() == 'CANCELLED' and !b.showActive}">
+                                <i class="bi bi-exclamation-triangle-fill me-1"></i> This show was cancelled by the cinema. Your ticket has been cancelled &amp; refunded.
+                            </div>
+                            <h4 class="fw-bold text-dark mb-1" th:text="${b.movieTitle}">Movie Title</h4>
+                            <p class="text-secondary small mb-1">
+                                <i class="bi bi-building me-1"></i> <span th:text="${b.theatreName}">Theatre</span> &bull; <span th:text="${b.screenName}">Screen</span> (<span th:text="${b.cityName}">City</span>)
+                            </p>
+                            <p class="text-danger small fw-semibold mb-0">
+                                <i class="bi bi-calendar-event me-1"></i> <span th:text="${#temporals.format(b.showDate, 'EEE, dd MMM yyyy')}">Date</span> at <span th:text="${#temporals.format(b.showStartTime, 'hh:mm a')}">Time</span>
+                            </p>
+                        </div>
+
+                        <div class="col-lg-3">
+                            <span class="text-muted small d-block">Seats:</span>
+                            <div class="d-flex flex-wrap gap-1 mb-2">
+                                <span class="badge bg-light text-dark border" th:each="s : ${b.seatNumbers}" th:text="${s}">A1</span>
+                            </div>
+                            <span class="text-muted small d-block">Total Amount:</span>
+                            <b class="text-dark fs-5">₹<span th:text="${#numbers.formatDecimal(b.totalAmount, 1, 2)}">300.00</span></b>
+                        </div>
+
+                        <div class="col-lg-3 text-lg-end">
+                            <div class="d-flex flex-column gap-2">
+                                <a th:href="@{'/booking/ticket/' + ${b.bookingId}}" class="btn btn-dark rounded-pill py-2 fw-semibold"
+                                   th:if="${b.bookingStatus.name() == 'CONFIRMED'}">
+                                    <i class="bi bi-qr-code me-1"></i> View QR Ticket
+                                </a>
+
+                                <!-- Cancellation Button (30 min rule check) -->
+                                <th:block th:if="${b.eligibleForCancellation}">
+                                    <form th:action="@{'/user/cancel/' + ${b.bookingId}}" method="post" 
+                                          onsubmit="return confirm('Are you sure you want to cancel this booking? Full simulated refund will be credited.')">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill w-100 py-2">
+                                            <i class="bi bi-x-circle me-1"></i> Cancel Ticket
+                                        </button>
+                                    </form>
+                                </th:block>
+
+                                <span class="badge bg-light text-muted border py-2" th:if="${b.bookingStatus.name() == 'CONFIRMED' and !b.eligibleForCancellation}">
+                                    <i class="bi bi-lock me-1"></i> Cancellation Closed (< 30 mins)
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-light text-center py-5 border shadow-sm rounded-4" th:if="${#lists.isEmpty(bookings)}">
+            <i class="bi bi-ticket-perforated text-muted display-4 d-block mb-3"></i>
+            <h5>No bookings in your account history</h5>
+            <p class="text-muted">Explore movies currently screening and book your tickets!</p>
+            <a th:href="@{/movies}" class="btn btn-danger rounded-pill px-4">Browse Movies</a>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+</body>
+</html>

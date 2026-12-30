@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('Vendor Dashboard')}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main class="container py-4 my-3">
+        <!-- Vendor Header Banner -->
+        <div class="card border-0 shadow-sm p-4 mb-4 rounded-4 bg-white">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <span class="badge bg-success mb-1"><i class="bi bi-patch-check-fill me-1"></i> APPROVED PARTNER</span>
+                    <h3 class="fw-bold text-dark mb-0" th:text="${vendor.businessName}">PVR Cinemas</h3>
+                    <p class="text-muted small mb-0">Partner Portal &bull; Registration: <span th:text="${vendor.businessRegistrationNo}">CIN-12345</span></p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/vendor/theatres/add}" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                        <i class="bi bi-building-add me-1"></i> Add Theatre
+                    </a>
+                    <a th:href="@{/vendor/screens/add}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                        <i class="bi bi-display me-1"></i> Add Screen
+                    </a>
+                    <a th:href="@{/vendor/shows/add}" class="btn btn-danger btn-sm rounded-pill px-3">
+                        <i class="bi bi-calendar-plus me-1"></i> Schedule Show
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vendor KPI Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="stat-card text-center">
+                    <div class="stat-number text-danger" th:text="${stats.vendorTheatres}">2</div>
+                    <div class="stat-label">Theatres</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="stat-card text-center">
+                    <div class="stat-number text-primary" th:text="${stats.vendorScreens}">4</div>
+                    <div class="stat-label">Screens</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="stat-card text-center">
+                    <div class="stat-number text-success" th:text="${stats.vendorTodaysShows}">6</div>
+                    <div class="stat-label">Today's Shows</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="stat-card text-center">
+                    <div class="stat-number text-warning" th:text="${stats.vendorTodaysBookings}">12</div>
+                    <div class="stat-label">Today's Bookings</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="stat-card text-center">
+                    <div class="stat-number text-info" th:text="${stats.vendorTicketsSold}">45</div>
+                    <div class="stat-label">Tickets Sold</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="stat-card text-center">
+                    <div class="stat-number text-dark">₹<span th:text="${#numbers.formatDecimal(stats.vendorRevenue != null ? stats.vendorRevenue : 0, 1, 0)}">0</span></div>
+                    <div class="stat-label">Total Revenue</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Scheduled Shows -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm p-4 rounded-4 bg-white h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0 text-dark">Scheduled Shows</h5>
+                        <a th:href="@{/vendor/shows}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">View All</a>
+                    </div>
+                    <div class="table-responsive" th:if="${!shows.isEmpty()}">
+                        <table class="table table-hover align-middle small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Movie</th>
+                                    <th>Theatre & Screen</th>
+                                    <th>Date & Time</th>
+                                    <th>Seats (Booked / Total)</th>
+                                    <th class="text-end">Manage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="s : ${shows}" th:with="st=${seatStatsMap.get(s.id)}">
+                                    <td class="fw-bold text-dark" th:text="${s.movie.title}">Kalki 2898 AD</td>
+                                    <td>
+                                        <span th:text="${s.theatre.theatreName}">Theatre</span> &bull; 
+                                        <span class="badge bg-light text-dark border" th:text="${s.screen.screenName}">Audi 1</span>
+                                    </td>
+                                    <td>
+                                        <span class="text-danger fw-bold" th:text="${#temporals.format(s.startTime, 'hh:mm a')}">10:00 AM</span>
+                                        <span class="text-muted d-block very-small" th:text="${#temporals.format(s.showDate, 'dd MMM')}">31 Aug</span>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold text-dark">
+                                            <span class="text-success" th:text="${st != null ? st.bookedSeats : 0}">0</span> /
+                                            <span th:text="${st != null ? st.totalSeats : s.screen.totalSeats}">0</span>
+                                            <span class="text-muted fw-normal very-small">Booked</span>
+                                        </div>
+                                        <div class="d-flex flex-wrap gap-1 mt-1 very-small">
+                                            <span class="badge bg-light text-success border" th:text="${(st != null ? st.availableSeats : 0) + ' Open'}">0 Open</span>
+                                            <span class="badge bg-dark text-white" th:if="${st != null and st.blockedSeats > 0}" th:text="${st.blockedSeats + ' Blocked'}">0 Blocked</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-end">
+                                        <a th:href="@{'/vendor/shows/' + ${s.id} + '/seats'}" class="btn btn-sm btn-outline-primary rounded-pill px-2 text-nowrap" title="View Seats &amp; Block/Unblock">
+                                            <i class="bi bi-grid-3x3 me-1"></i> Seats
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="alert alert-light text-center py-4 text-muted small" th:if="${shows.isEmpty()}">
+                        No shows scheduled yet. Click "Schedule Show" to start selling tickets!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Bookings -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm p-4 rounded-4 bg-white h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0 text-dark">Recent Ticket Sales</h5>
+                        <a th:href="@{/vendor/verify}" class="btn btn-outline-danger btn-sm rounded-pill px-3"><i class="bi bi-qr-code-scan me-1"></i> Scan at Gate</a>
+                    </div>
+                    <div class="table-responsive" th:if="${!recentBookings.isEmpty()}">
+                        <table class="table table-hover align-middle small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Booking Ref</th>
+                                    <th>Movie & Seats</th>
+                                    <th class="text-end">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="b : ${recentBookings}">
+                                    <td class="font-monospace text-muted" th:text="${b.bookingNumber}">CINI-BK-1001</td>
+                                    <td>
+                                        <b class="text-dark" th:text="${b.movieTitle}">Movie</b>
+                                        <div class="d-flex gap-1 mt-1">
+                                            <span class="badge bg-danger" th:each="s : ${b.seatNumbers}" th:text="${s}">A1</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-end fw-bold text-success">
+                                        ₹<span th:text="${#numbers.formatDecimal(b.totalAmount, 1, 2)}">300.00</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="alert alert-light text-center py-4 text-muted small" th:if="${recentBookings.isEmpty()}">
+                        No bookings placed for your theatres yet.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('Schedule Show - Vendor Portal')}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main class="container py-5 my-3">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-7">
+                <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-calendar-plus text-danger me-2"></i>Schedule Movie Screening</h4>
+                        <a th:href="@{/vendor/shows}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Back to Shows</a>
+                    </div>
+
+                    <!-- Alerts -->
+                    <div class="alert alert-danger py-2 small" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+                    <!-- Warning when vendor has no theatres or screens -->
+                    <div class="alert alert-warning p-4 rounded-4 shadow-sm mb-4" th:if="${theatres == null or theatres.isEmpty()}">
+                        <div class="d-flex align-items-start gap-3">
+                            <i class="bi bi-exclamation-triangle-fill fs-2 text-warning"></i>
+                            <div>
+                                <h5 class="fw-bold text-dark mb-1">No Theatres Configured</h5>
+                                <p class="small text-muted mb-3">You must add a cinema theatre and configure at least one auditorium screen before scheduling showtimes.</p>
+                                <a th:href="@{/vendor/theatres/add}" class="btn btn-danger rounded-pill px-4 fw-bold shadow-sm">
+                                    <i class="bi bi-building-add me-1"></i> Add Theatre First
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form th:action="@{/vendor/shows/add}" th:object="${showDto}" method="post" th:if="${theatres != null and !theatres.isEmpty()}">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Select Movie</label>
+                            <select th:field="*{movieId}" class="form-select" id="movieSelect" required>
+                                <option value="">-- Choose a Movie --</option>
+                                <option th:each="m : ${movies}"
+                                        th:value="${m.id}"
+                                        th:attr="data-release-date=${m.releaseDate}, data-status=${m.status.name()}"
+                                        th:text="${m.title} + ' (' + ${m.language.languageName} + ', ' + ${m.durationMinutes} + ' mins - ' + ${m.status.name()} + ', Release: ' + ${#temporals.format(m.releaseDate, 'dd MMM yyyy')} + ')'">Movie</option>
+                            </select>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('movieId')}" th:errors="*{movieId}"></div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Select Theatre</label>
+                                <select th:field="*{theatreId}" class="form-select" id="theatreSelect" required>
+                                    <option value="">-- Choose Theatre --</option>
+                                    <option th:each="t : ${theatres}" th:value="${t.id}" th:text="${t.theatreName}">Theatre</option>
+                                </select>
+                                <div class="text-danger small" th:if="${#fields.hasErrors('theatreId')}" th:errors="*{theatreId}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Select Screen</label>
+                                <select th:field="*{screenId}" class="form-select" id="screenSelect" required>
+                                    <option value="">-- Choose Screen --</option>
+                                    <option th:each="s : ${screens}" th:value="${s.id}" th:text="${s.screenName} + ' (' + ${s.screenType.displayName} + ' - ' + ${s.totalSeats} + ' seats)'">Screen 1</option>
+                                </select>
+                                <div class="text-danger small" th:if="${#fields.hasErrors('screenId')}" th:errors="*{screenId}"></div>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Show Date</label>
+                                <input type="date" th:field="*{showDate}" class="form-control" id="showDateInput" required>
+                                <small class="text-muted d-block mt-1" id="releaseDateHint"></small>
+                                <small class="text-danger fw-semibold d-none mt-1" id="releaseDateWarning"></small>
+                                <div class="text-danger small" th:if="${#fields.hasErrors('showDate')}" th:errors="*{showDate}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Start Time</label>
+                                <input type="time" th:field="*{startTime}" class="form-control" required>
+                                <div class="text-danger small" th:if="${#fields.hasErrors('startTime')}" th:errors="*{startTime}"></div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info py-2 small mb-4 rounded-3">
+                            <i class="bi bi-shield-check me-1"></i> <b>Overlap Protection:</b> The system automatically calculates the show end time (movie duration + 15 min buffer) and rejects any overlapping timings on this screen.
+                        </div>
+
+                        <button type="submit" class="btn btn-danger w-100 py-2 rounded-pill fw-bold shadow-sm">
+                            <i class="bi bi-calendar-check-fill me-1"></i> Schedule Show & Provision ShowSeats
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+
+    <script th:inline="javascript">
+        const theatreSelect = document.getElementById('theatreSelect');
+        const screenSelect = document.getElementById('screenSelect');
+        const initialScreenId = /*[[${showDto.screenId}]]*/ null;
+
+        function updateScreens(theatreId, preselectedScreenId) {
+            if (!theatreId) {
+                screenSelect.innerHTML = '<option value="">-- Choose Theatre First --</option>';
+                screenSelect.disabled = true;
+                return;
+            }
+
+            screenSelect.innerHTML = '<option value="">Loading screens...</option>';
+            screenSelect.disabled = true;
+
+            fetch('/vendor/shows/screens-by-theatre?theatreId=' + encodeURIComponent(theatreId))
+                .then(response => response.json())
+                .then(screens => {
+                    screenSelect.innerHTML = '<option value="">-- Choose Screen --</option>';
+                    if (!screens || screens.length === 0) {
+                        screenSelect.innerHTML = '<option value="" disabled>No screens added for this theatre yet</option>';
+                    } else {
+                        screens.forEach(s => {
+                            const opt = document.createElement('option');
+                            opt.value = s.id;
+                            opt.textContent = `${s.screenName} (${s.screenType} - ${s.totalSeats} seats)`;
+                            if (preselectedScreenId && String(preselectedScreenId) === String(s.id)) {
+                                opt.selected = true;
+                            }
+                            screenSelect.appendChild(opt);
+                        });
+                    }
+                    screenSelect.disabled = false;
+                })
+                .catch(err => {
+                    console.error('Error fetching screens:', err);
+                    screenSelect.innerHTML = '<option value="">-- Error loading screens --</option>';
+                    screenSelect.disabled = false;
+                });
+        }
+
+        if (theatreSelect) {
+            theatreSelect.addEventListener('change', function() {
+                updateScreens(this.value, null);
+            });
+
+            // Initial load if a theatre is already selected
+            if (theatreSelect.value) {
+                updateScreens(theatreSelect.value, initialScreenId);
+            }
+        }
+
+        const movieSelect = document.getElementById('movieSelect');
+        const showDateInput = document.getElementById('showDateInput');
+        const releaseDateHint = document.getElementById('releaseDateHint');
+        const releaseDateWarning = document.getElementById('releaseDateWarning');
+
+        function validateReleaseDate() {
+            if (!movieSelect || !showDateInput) return;
+            const selectedOpt = movieSelect.options[movieSelect.selectedIndex];
+            const releaseDate = selectedOpt ? selectedOpt.getAttribute('data-release-date') : null;
+            const today = new Date().toISOString().split('T')[0];
+
+            if (releaseDate) {
+                const minAllowed = (releaseDate > today) ? releaseDate : today;
+                showDateInput.setAttribute('min', minAllowed);
+                if (releaseDateHint) {
+                    releaseDateHint.textContent = 'Release Date: ' + releaseDate + ' (shows allowed on or after this date)';
+                }
+                if (showDateInput.value && showDateInput.value < releaseDate) {
+                    if (releaseDateWarning) {
+                        releaseDateWarning.textContent = 'Cannot schedule before movie release date (' + releaseDate + ').';
+                        releaseDateWarning.classList.remove('d-none');
+                    }
+                } else if (releaseDateWarning) {
+                    releaseDateWarning.classList.add('d-none');
+                }
+            } else {
+                showDateInput.setAttribute('min', today);
+                if (releaseDateHint) releaseDateHint.textContent = '';
+                if (releaseDateWarning) releaseDateWarning.classList.add('d-none');
+            }
+        }
+
+        if (movieSelect) {
+            movieSelect.addEventListener('change', validateReleaseDate);
+            if (showDateInput) showDateInput.addEventListener('change', validateReleaseDate);
+            validateReleaseDate();
+        }
+    </script>
+</body>
+</html>

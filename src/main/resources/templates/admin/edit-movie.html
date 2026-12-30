@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('Edit Movie - Admin')}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main class="container py-5 my-3">
+        <div class="row justify-content-center">
+            <div class="col-md-9 col-lg-8">
+                <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="fw-bold mb-0 text-dark"><i class="bi bi-pencil-square text-primary me-2"></i>Edit Movie Details</h4>
+                        <a th:href="@{/admin/movies}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Back to Catalog</a>
+                    </div>
+
+                    <div class="alert alert-danger py-2 small" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+                    <form th:action="@{'/admin/movies/' + ${movieDto.id} + '/edit'}" th:object="${movieDto}" method="post" enctype="multipart/form-data">
+                        <input type="hidden" th:field="*{id}">
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Movie Title</label>
+                            <input type="text" th:field="*{title}" class="form-control" required>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Language</label>
+                                <select th:field="*{languageId}" class="form-select" required>
+                                    <option th:each="l : ${languages}" th:value="${l.id}" th:text="${l.languageName}">Telugu</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Certificate</label>
+                                <select th:field="*{certificate}" class="form-select" required>
+                                    <option th:each="c : ${certificates}" th:value="${c.name()}" th:text="${c.description}">UA</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Duration (Minutes)</label>
+                                <input type="number" min="1" th:field="*{durationMinutes}" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Release Date</label>
+                                <input type="date" th:field="*{releaseDate}" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Catalog Status</label>
+                                <select th:field="*{status}" class="form-select" required>
+                                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}">NOW_SHOWING</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Genres</label>
+                            <div class="d-flex flex-wrap gap-3 p-3 bg-light rounded-3 border">
+                                <div class="form-check" th:each="g : ${genres}">
+                                    <input class="form-check-input" type="checkbox" name="genreIds" th:value="${g.id}" th:id="'genre-' + ${g.id}"
+                                           th:checked="${movieDto.genreIds != null and movieDto.genreIds.contains(g.id)}">
+                                    <label class="form-check-label small" th:for="'genre-' + ${g.id}" th:text="${g.genreName}">Action</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3 p-3 bg-light rounded-3 border">
+                            <label class="form-label small fw-bold d-block text-dark mb-1">
+                                <i class="bi bi-image me-1 text-danger"></i> Movie Poster Image
+                            </label>
+                            <span class="text-muted small d-block mb-2">Choose a new image from your computer OR paste a direct web image link.</span>
+                            
+                            <div class="mb-2">
+                                <label class="form-label text-muted small mb-1 fw-semibold">1. Upload from Local Computer (Recommended):</label>
+                                <input type="file" name="posterImageFile" id="posterImageFile" accept="image/*" class="form-control">
+                            </div>
+
+                            <div class="text-center my-1 text-muted small fw-bold">— OR —</div>
+
+                            <div>
+                                <label class="form-label text-muted small mb-1 fw-semibold">2. Direct Web / Google Image Link:</label>
+                                <input type="text" th:field="*{posterUrl}" class="form-control" placeholder="https://upload.wikimedia.org/.../poster.jpg">
+                                <div class="text-danger small" th:if="${#fields.hasErrors('posterUrl')}" th:errors="*{posterUrl}"></div>
+                                <div class="form-text text-muted small">
+                                    <i class="bi bi-info-circle text-primary me-1"></i>
+                                    <strong>How to copy from Google:</strong> Right-click image in Google ➔ Click <em>"Open image in new tab"</em> ➔ Copy the URL from address bar.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Official Trailer URL</label>
+                            <input type="url" th:field="*{trailerUrl}" class="form-control">
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Director</label>
+                                <input type="text" th:field="*{director}" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Lead Cast</label>
+                                <input type="text" th:field="*{castMembers}" class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold">Movie Synopsis / Description</label>
+                            <textarea th:field="*{description}" class="form-control" rows="3"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2 rounded-pill fw-bold shadow-sm">
+                            <i class="bi bi-save me-1"></i> Update Movie
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+</body>
+</html>
