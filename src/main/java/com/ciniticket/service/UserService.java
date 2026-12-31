@@ -15,4 +15,6 @@ public interface UserService {
     List<User> searchCustomers(String keyword);
     void toggleUserBlockStatus(Long userId, boolean block);
     void toggleUserActiveStatus(Long userId, boolean active);
+    void requestPasswordResetOtp(String email);
+    void resetPasswordWithOtp(String email, String otp, String newPassword);
 }

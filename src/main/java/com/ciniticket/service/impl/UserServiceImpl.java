@@ -12,12 +12,15 @@ import com.ciniticket.exception.UserNotFoundException;
 import com.ciniticket.repository.RoleRepository;
 import com.ciniticket.repository.UserRepository;
 import com.ciniticket.repository.VendorRepository;
+import com.ciniticket.service.EmailService;
 import com.ciniticket.service.UserService;
 import com.ciniticket.util.PasswordEncoderUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 
@@ -33,6 +36,9 @@ public class UserServiceImpl implements UserService {
 
     @Autowired
     private VendorRepository vendorRepository;
+
+    @Autowired
+    private EmailService emailService;
 
     @Override
     public User registerCustomer(UserRegisterDto registerDto) {
@@ -128,6 +134,50 @@ public class UserServiceImpl implements UserService {
     public void toggleUserBlockStatus(Long userId, boolean block) {
         User user = getUserById(userId);
         user.setBlocked(block);
+        userRepository.save(user);
+    }
+
+    @Override
+    public void requestPasswordResetOtp(String email) {
+        String normalizedEmail = (email == null) ? "" : email.trim().toLowerCase();
+        User user = userRepository.findByEmail(normalizedEmail).orElse(null);
+        if (user == null) {
+            // Do not reveal whether the email is registered.
+            return;
+        }
+        String otp = String.format("%06d", new SecureRandom().nextInt(1_000_000));
+        user.setResetOtpHash(PasswordEncoderUtil.encode(otp));
+        user.setResetOtpExpiry(LocalDateTime.now().plusMinutes(10));
+        user.setResetOtpAttempts(0);
+        userRepository.save(user);
+        emailService.sendPasswordResetOtp(user.getEmail(), otp);
+    }
+
+    @Override
+    public void resetPasswordWithOtp(String email, String otp, String newPassword) {
+        String normalizedEmail = (email == null) ? "" : email.trim().toLowerCase();
+        User user = userRepository.findByEmail(normalizedEmail)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid OTP. Please try again."));
+        if (user.getResetOtpHash() == null || user.getResetOtpExpiry() == null
+                || LocalDateTime.now().isAfter(user.getResetOtpExpiry())) {
+            throw new IllegalArgumentException("OTP expired. Please request a new OTP.");
+        }
+        int attempts = (user.getResetOtpAttempts() == null) ? 0 : user.getResetOtpAttempts();
+        if (attempts >= 5) {
+            user.setResetOtpHash(null);
+            user.setResetOtpExpiry(null);
+            userRepository.save(user);
+            throw new IllegalArgumentException("Too many wrong attempts. Please request a new OTP.");
+        }
+        if (otp == null || !PasswordEncoderUtil.matches(otp.trim(), user.getResetOtpHash())) {
+            user.setResetOtpAttempts(attempts + 1);
+            userRepository.save(user);
+            throw new IllegalArgumentException("Invalid OTP. Please check and try again.");
+        }
+        user.setPasswordHash(PasswordEncoderUtil.encode(newPassword));
+        user.setResetOtpHash(null);
+        user.setResetOtpExpiry(null);
+        user.setResetOtpAttempts(0);
         userRepository.save(user);
     }
 

@@ -37,6 +37,15 @@ public class User {
     @Column(name = "city_name", length = 50)
     private String cityName;
 
+    @Column(name = "reset_otp_hash", length = 255)
+    private String resetOtpHash;
+
+    @Column(name = "reset_otp_expiry")
+    private LocalDateTime resetOtpExpiry;
+
+    @Column(name = "reset_otp_attempts")
+    private Integer resetOtpAttempts;
+
     @Builder.Default
     @Column(name = "is_active", nullable = false)
     private boolean active = true;

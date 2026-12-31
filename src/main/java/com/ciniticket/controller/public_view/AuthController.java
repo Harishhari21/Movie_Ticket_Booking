@@ -186,6 +186,71 @@ public class AuthController {
         return "vendor/pending";
     }
 
+    @GetMapping("/forgot-password")
+    public String showForgotPasswordPage() {
+        return "public/forgot-password";
+    }
+
+    @PostMapping("/forgot-password")
+    public String processForgotPassword(@RequestParam("email") String email,
+                                        HttpSession session,
+                                        Model model,
+                                        RedirectAttributes redirectAttributes) {
+        try {
+            userService.requestPasswordResetOtp(email);
+        } catch (Exception ex) {
+            model.addAttribute("errorMessage", ex.getMessage());
+            model.addAttribute("email", email);
+            return "public/forgot-password";
+        }
+        session.setAttribute("resetEmail", email.trim().toLowerCase());
+        redirectAttributes.addFlashAttribute("successMessage",
+                "If this email is registered, an OTP has been sent to it. OTP is valid for 10 minutes.");
+        return "redirect:/reset-password";
+    }
+
+    @GetMapping("/reset-password")
+    public String showResetPasswordPage(HttpSession session, Model model) {
+        Object resetEmail = session.getAttribute("resetEmail");
+        if (resetEmail == null) {
+            return "redirect:/forgot-password";
+        }
+        model.addAttribute("resetEmail", resetEmail);
+        return "public/reset-password";
+    }
+
+    @PostMapping("/reset-password")
+    public String processResetPassword(@RequestParam("otp") String otp,
+                                       @RequestParam("newPassword") String newPassword,
+                                       @RequestParam("confirmPassword") String confirmPassword,
+                                       HttpSession session,
+                                       Model model,
+                                       RedirectAttributes redirectAttributes) {
+        Object resetEmail = session.getAttribute("resetEmail");
+        if (resetEmail == null) {
+            return "redirect:/forgot-password";
+        }
+        model.addAttribute("resetEmail", resetEmail);
+        if (newPassword == null || newPassword.length() < 6 || newPassword.length() > 50) {
+            model.addAttribute("errorMessage", "Password must be at least 6 characters.");
+            return "public/reset-password";
+        }
+        if (!newPassword.equals(confirmPassword)) {
+            model.addAttribute("errorMessage", "Passwords do not match.");
+            return "public/reset-password";
+        }
+        try {
+            userService.resetPasswordWithOtp(resetEmail.toString(), otp, newPassword);
+        } catch (Exception ex) {
+            model.addAttribute("errorMessage", ex.getMessage());
+            return "public/reset-password";
+        }
+        session.removeAttribute("resetEmail");
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Password reset successful! Please login with your new password.");
+        return "redirect:/login";
+    }
+
     @GetMapping("/logout")
     public String logout(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
