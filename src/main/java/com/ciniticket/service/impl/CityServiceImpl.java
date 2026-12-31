@@ -18,6 +18,12 @@ public class CityServiceImpl implements CityService {
 
     @Override
     public City createCity(String cityName, String stateName) {
+        if (cityName == null || cityName.isBlank()) {
+            throw new IllegalArgumentException("City name is required.");
+        }
+        if (stateName == null || stateName.isBlank()) {
+            throw new IllegalArgumentException("State name is required.");
+        }
         if (cityRepository.existsByCityNameIgnoreCase(cityName.trim())) {
             throw new IllegalArgumentException("City '" + cityName + "' already exists.");
         }

@@ -47,12 +47,12 @@
                         <div class="row g-2 mb-4">
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Pincode (6 digits)</label>
-                                <input type="text" th:field="*{pincode}" class="form-control" placeholder="560095" required>
+                                <input type="text" th:field="*{pincode}" class="form-control" placeholder="560095" pattern="[0-9]{6}" minlength="6" maxlength="6" inputmode="numeric" title="Pincode must be 6 digits" required>
                                 <div class="text-danger small" th:if="${#fields.hasErrors('pincode')}" th:errors="*{pincode}"></div>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Contact Phone Number</label>
-                                <input type="text" th:field="*{contactPhone}" class="form-control" placeholder="080-12345678" required>
+                                <input type="tel" th:field="*{contactPhone}" class="form-control" placeholder="9876543210" pattern="[0-9]{10}" minlength="10" maxlength="10" inputmode="numeric" title="Contact phone must be exactly 10 digits" required>
                                 <div class="text-danger small" th:if="${#fields.hasErrors('contactPhone')}" th:errors="*{contactPhone}"></div>
                             </div>
                         </div>

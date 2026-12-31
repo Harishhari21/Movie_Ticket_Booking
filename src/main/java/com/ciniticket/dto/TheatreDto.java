@@ -31,5 +31,6 @@ public class TheatreDto {
     private String pincode;
 
     @NotBlank(message = "Contact phone is required")
+    @Pattern(regexp = "^[0-9]{10}$", message = "Contact phone must be exactly 10 digits")
     private String contactPhone;
 }

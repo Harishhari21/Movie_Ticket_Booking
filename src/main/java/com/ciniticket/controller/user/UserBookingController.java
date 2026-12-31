@@ -127,6 +127,31 @@ public class UserBookingController {
                                  RedirectAttributes redirectAttributes) {
         UserSessionDto user = (UserSessionDto) session.getAttribute(AuthInterceptor.SESSION_USER_KEY);
 
+        if (paymentRequest.getPaymentMethod() == PaymentMethod.UPI
+                && (paymentRequest.getUpiId() == null || paymentRequest.getUpiId().isBlank())) {
+            bindingResult.rejectValue("upiId", "error.upiId", "UPI ID is required");
+        }
+        if (paymentRequest.getPaymentMethod() == PaymentMethod.CARD) {
+            if (paymentRequest.getCardNumber() == null || paymentRequest.getCardNumber().isBlank()) {
+                bindingResult.rejectValue("cardNumber", "error.cardNumber", "Card number is required");
+            }
+            if (paymentRequest.getCardExpiry() == null || paymentRequest.getCardExpiry().isBlank()) {
+                bindingResult.rejectValue("cardExpiry", "error.cardExpiry", "Card expiry is required");
+            }
+            if (paymentRequest.getCardCvv() == null || paymentRequest.getCardCvv().isBlank()) {
+                bindingResult.rejectValue("cardCvv", "error.cardCvv", "CVV is required");
+            }
+        }
+        if (paymentRequest.getPaymentMethod() == PaymentMethod.NET_BANKING
+                && (paymentRequest.getBankName() == null || paymentRequest.getBankName().isBlank())) {
+            bindingResult.rejectValue("bankName", "error.bankName", "Select a bank");
+        }
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Payment failed: " + bindingResult.getAllErrors().get(0).getDefaultMessage());
+            return "redirect:/booking/summary/" + paymentRequest.getBookingId();
+        }
+
         try {
             Booking booking = bookingService.confirmBookingPayment(paymentRequest.getBookingId(), paymentRequest, user.getUserId());
             redirectAttributes.addFlashAttribute("successMessage", "Payment successful! Your ticket is confirmed.");

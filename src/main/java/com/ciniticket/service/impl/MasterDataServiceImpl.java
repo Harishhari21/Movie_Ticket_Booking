@@ -29,6 +29,9 @@ public class MasterDataServiceImpl implements MasterDataService {
 
     @Override
     public Genre createGenre(String genreName) {
+        if (genreName == null || genreName.isBlank()) {
+            throw new IllegalArgumentException("Genre name is required.");
+        }
         if (genreRepository.existsByGenreNameIgnoreCase(genreName.trim())) {
             throw new IllegalArgumentException("Genre already exists: " + genreName);
         }
@@ -43,6 +46,9 @@ public class MasterDataServiceImpl implements MasterDataService {
 
     @Override
     public Language createLanguage(String languageName) {
+        if (languageName == null || languageName.isBlank()) {
+            throw new IllegalArgumentException("Language name is required.");
+        }
         if (languageRepository.existsByLanguageNameIgnoreCase(languageName.trim())) {
             throw new IllegalArgumentException("Language already exists: " + languageName);
         }
