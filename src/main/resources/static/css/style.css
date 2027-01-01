@@ -653,3 +653,17 @@ main {
         border: 2px dashed #000;
     }
 }
+
+/* Search suggestions dropdown */
+.search-suggestions-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 2000;
+    max-height: 320px;
+    overflow-y: auto;
+    background-color: #fff;
+    border-radius: 0 0 0.5rem 0.5rem;
+    font-size: 0.9rem;
+}

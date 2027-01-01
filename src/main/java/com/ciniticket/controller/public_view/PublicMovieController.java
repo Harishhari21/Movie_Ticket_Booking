@@ -59,6 +59,7 @@ public class PublicMovieController {
                                @RequestParam(value = "languageId", required = false) Long languageId,
                                @RequestParam(value = "genreId", required = false) Long genreId,
                                @RequestParam(value = "keyword", required = false) String keyword,
+                               @RequestParam(value = "date", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
                                @RequestParam(value = "reset", required = false) Boolean reset,
                                Model model,
                                HttpSession session) {
@@ -80,7 +81,7 @@ public class PublicMovieController {
                 session.setAttribute("SELECTED_CITY_NAME", hyderabad.getCityName());
                 session.removeAttribute("SELECTED_CITY_MANUAL");
             }
-            status = null; languageId = null; genreId = null; keyword = null;
+            status = null; languageId = null; genreId = null; keyword = null; date = null;
         } else if (cityId == null) {
             effectiveCityId = sessionCityId;
         } else if (cityId == 0L) {
@@ -100,7 +101,7 @@ public class PublicMovieController {
         // Auto-promote any upcoming movies whose release date has arrived
         movieService.promoteReleasedUpcomingMovies();
 
-        List<Movie> movies = movieService.filterMovies(status, effectiveCityId, languageId, genreId, keyword);
+        List<Movie> movies = movieService.filterMovies(status, effectiveCityId, languageId, genreId, keyword, date);
 
         model.addAttribute("movies", movies);
         model.addAttribute("advanceBookingMovieIds", showService.getUpcomingMovieIdsWithAdvanceShows(effectiveCityId));
@@ -112,6 +113,9 @@ public class PublicMovieController {
         model.addAttribute("selectedLanguageId", languageId);
         model.addAttribute("selectedGenreId", genreId);
         model.addAttribute("keyword", keyword);
+        model.addAttribute("selectedDate", date);
+        model.addAttribute("todayDate", LocalDate.now());
+        model.addAttribute("tomorrowDate", LocalDate.now().plusDays(1));
 
         return "public/movies";
     }

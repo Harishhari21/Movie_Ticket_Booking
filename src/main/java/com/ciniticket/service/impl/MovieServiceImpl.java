@@ -112,8 +112,20 @@ public class MovieServiceImpl implements MovieService {
     @Override
     @Transactional(readOnly = true)
     public List<Movie> filterMovies(MovieStatus status, Long cityId, Long languageId, Long genreId, String keyword) {
+        return filterMovies(status, cityId, languageId, genreId, keyword, null);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Movie> filterMovies(MovieStatus status, Long cityId, Long languageId, Long genreId, String keyword, LocalDate showDate) {
         String kw = (keyword != null && !keyword.trim().isEmpty()) ? keyword.trim() : null;
-        List<Movie> movies = movieRepository.filterMovies(status, cityId, languageId, genreId, kw, LocalDateTime.now(), LocalDate.now());
+        LocalDateTime now = LocalDateTime.now();
+        // For today, only remaining shows count; other dates use the full day
+        LocalDateTime dayStart = (showDate == null) ? now
+                : (showDate.equals(LocalDate.now()) ? now : showDate.atStartOfDay());
+        LocalDateTime dayEnd = (showDate == null) ? now.plusDays(1) : showDate.plusDays(1).atStartOfDay();
+        List<Movie> movies = movieRepository.filterMovies(status, cityId, languageId, genreId, kw,
+                now, LocalDate.now(), showDate != null, dayStart, dayEnd);
         movies.sort(Comparator
                 .comparingInt((Movie m) -> m.getStatus() == MovieStatus.NOW_SHOWING ? 0 : 1)
                 .thenComparing(Movie::getId, Comparator.reverseOrder()));

@@ -41,10 +41,31 @@
                     </select>
                 </div>
                 <div class="col-12 col-md-4">
-                    <label class="form-label small fw-bold text-muted">Search Title</label>
+                    <label class="form-label small fw-bold text-muted">Search Movie / Theatre</label>
                     <div class="input-group">
-                        <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Search...">
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control js-search-suggest" placeholder="Search movies, theatres..." autocomplete="off">
                         <button class="btn btn-danger" type="submit"><i class="bi bi-search"></i></button>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label small fw-bold text-muted">Show Date</label>
+                    <input type="date" name="date" id="showDateInput" class="form-control"
+                           th:value="${selectedDate}" th:min="${todayDate}" onchange="this.form.submit()">
+                </div>
+                <div class="col-6 col-md-5">
+                    <label class="form-label small fw-bold text-muted d-block">&nbsp;</label>
+                    <div class="btn-group" role="group" aria-label="Quick date options">
+                        <button type="button" class="btn btn-outline-danger"
+                                th:classappend="${selectedDate != null and selectedDate.equals(todayDate)} ? 'active'"
+                                th:attr="data-date=${todayDate}"
+                                onclick="document.getElementById('showDateInput').value=this.dataset.date; this.form.submit();">Today</button>
+                        <button type="button" class="btn btn-outline-danger"
+                                th:classappend="${selectedDate != null and selectedDate.equals(tomorrowDate)} ? 'active'"
+                                th:attr="data-date=${tomorrowDate}"
+                                onclick="document.getElementById('showDateInput').value=this.dataset.date; this.form.submit();">Tomorrow</button>
+                        <button type="button" class="btn btn-outline-secondary"
+                                th:classappend="${selectedDate == null} ? 'active'"
+                                onclick="document.getElementById('showDateInput').value=''; this.form.submit();">All Dates</button>
                     </div>
                 </div>
             </form>
