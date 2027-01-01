@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header(${theatre.theatreName})}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <!-- Theatre Header -->
+    <div class="bg-dark text-white py-5 mb-4" style="background: linear-gradient(rgba(11, 17, 32, 0.9), rgba(11, 17, 32, 0.95)), url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1200&q=80') center/cover;">
+        <div class="container">
+            <span class="badge bg-danger fs-6 mb-2"><i class="bi bi-building me-1"></i>Theatre</span>
+            <h1 class="display-5 fw-bold mb-2" th:text="${theatre.theatreName}">Theatre Name</h1>
+            <p class="text-light opacity-75 mb-1">
+                <i class="bi bi-pin-map me-1 text-danger"></i>
+                <span th:text="${theatre.addressLine}">Address</span>,
+                <span th:text="${theatre.city.cityName}">City</span>,
+                <span th:text="${theatre.stateName}">State</span>
+                <span th:text="${theatre.pincode}">500001</span>
+            </p>
+            <p class="text-light opacity-75 mb-0" th:if="${theatre.contactPhone != null}">
+                <i class="bi bi-telephone me-1 text-danger"></i><span th:text="${theatre.contactPhone}">Phone</span>
+            </p>
+        </div>
+    </div>
+
+    <main class="container mb-5">
+        <!-- Date Selector Pills (Only Available Show Dates) + Date Picker -->
+        <div class="card border-0 shadow-sm p-3 mb-4 rounded-4 bg-white" th:if="${!availableDates.isEmpty()}">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <div class="fw-bold text-dark d-flex align-items-center gap-2">
+                    <i class="bi bi-calendar3 text-danger"></i> Select Date:
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <a th:each="d : ${availableDates}"
+                       th:href="@{'/theatres/' + ${theatre.id} + '?date=' + ${d}}"
+                       class="btn btn-sm px-3 py-2 rounded-pill fw-semibold"
+                       th:classappend="${selectedDate.isEqual(d)} ? 'btn-danger text-white' : 'btn-outline-secondary'">
+                        <span th:text="${#temporals.format(d, 'EEE, dd MMM')}">Fri, 01 Jan</span>
+                    </a>
+                    <form th:action="@{'/theatres/' + ${theatre.id}}" method="get" class="d-flex align-items-center gap-2">
+                        <input type="date" name="date" class="form-control form-control-sm"
+                               th:value="${selectedDate}" th:min="${todayDate}" onchange="this.form.submit()">
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <h4 class="fw-bold mb-4 text-dark">
+            <i class="bi bi-film text-danger me-2"></i>Movies on
+            <span class="text-danger" th:text="${#temporals.format(selectedDate, 'EEE, dd MMM yyyy')}">Date</span>
+        </h4>
+
+        <!-- Movies & Showtimes -->
+        <div class="row g-4" th:if="${!showsByMovie.isEmpty()}">
+            <div class="col-12" th:each="entry : ${showsByMovie}">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                    <div class="row align-items-center">
+                        <div class="col-lg-4 mb-3 mb-lg-0 border-end-lg">
+                            <div class="d-flex align-items-center gap-3">
+                                <a th:href="@{'/movie/' + ${entry.key.id}}">
+                                    <img th:src="${entry.key.posterUrl != null ? entry.key.posterUrl : 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=600&q=80'}"
+                                         th:alt="${entry.key.title}" class="rounded-3 shadow-sm"
+                                         style="width: 64px; height: 92px; object-fit: cover;">
+                                </a>
+                                <div>
+                                    <h5 class="fw-bold text-dark mb-1">
+                                        <a th:href="@{'/movie/' + ${entry.key.id}}" class="text-dark text-decoration-none"
+                                           th:text="${entry.key.title}">Movie Title</a>
+                                    </h5>
+                                    <div class="d-flex flex-wrap gap-1 mb-1">
+                                        <span class="badge bg-danger" th:text="${entry.key.certificate}">UA</span>
+                                        <span class="badge bg-light text-dark border" th:text="${entry.key.language.languageName}">Telugu</span>
+                                        <span class="badge bg-secondary" th:text="${entry.key.durationMinutes} + ' mins'">150 mins</span>
+                                    </div>
+                                    <p class="text-muted small mb-0" th:if="${!entry.key.genres.isEmpty()}">
+                                        <span th:each="g, iter : ${entry.key.genres}" th:text="${g.genreName} + (${!iter.last} ? ', ' : '')">Action</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-8">
+                            <div class="d-flex flex-wrap gap-3">
+                                <div th:each="show : ${entry.value}" class="text-center">
+                                    <a th:href="@{'/booking/seat-selection/' + ${show.id}}"
+                                       class="btn btn-outline-success px-4 py-2 rounded-3 fw-bold d-flex flex-column align-items-center shadow-sm">
+                                        <span class="fs-6" th:text="${#temporals.format(show.startTime, 'hh:mm a')}">10:30 AM</span>
+                                        <span class="badge bg-success bg-opacity-10 text-success small mt-1" th:text="${show.screen.screenType.displayName}">IMAX</span>
+                                    </a>
+                                    <span class="text-muted very-small d-block mt-1" th:text="${show.screen.screenName}">Screen 1</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-light text-center py-5 border shadow-sm rounded-4" th:if="${showsByMovie.isEmpty()}">
+            <i class="bi bi-clock-history text-muted display-4 d-block mb-3"></i>
+            <h5>No shows available at this theatre</h5>
+            <p class="text-muted">No upcoming shows are currently scheduled at this theatre.</p>
+            <a th:href="@{/movies(reset=true)}" class="btn btn-outline-danger btn-sm rounded-pill px-3">Browse Movies</a>
+        </div>
+    </main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+</body>
+</html>

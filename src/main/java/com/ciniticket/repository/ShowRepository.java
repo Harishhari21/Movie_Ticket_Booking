@@ -19,6 +19,13 @@ public interface ShowRepository extends JpaRepository<Show, Long> {
     List<Show> findAllByOrderByShowDateDescStartTimeDesc();
     List<Show> findByMovieIdAndTheatreCityIdAndShowDateAndActiveTrue(Long movieId, Long cityId, LocalDate showDate);
     List<Show> findByMovieIdAndShowDateAndActiveTrue(Long movieId, LocalDate showDate);
+    List<Show> findByTheatreIdAndShowDateAndActiveTrueOrderByStartTimeAsc(Long theatreId, LocalDate showDate);
+
+    @Query("SELECT DISTINCT s.showDate FROM Show s WHERE s.theatre.id = :theatreId AND " +
+           "s.active = true AND s.theatre.active = true AND s.startTime >= :now " +
+           "ORDER BY s.showDate ASC")
+    List<LocalDate> findAvailableDatesForTheatre(@Param("theatreId") Long theatreId,
+                                                 @Param("now") LocalDateTime now);
 
     @Query("SELECT s FROM Show s WHERE s.screen.id = :screenId AND s.showDate = :showDate AND s.active = true AND " +
            "((s.startTime < :endTime AND s.endTime > :startTime) OR (s.startTime = :startTime))")

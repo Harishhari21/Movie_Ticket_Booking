@@ -7,9 +7,11 @@ import com.ciniticket.interceptor.AuthInterceptor;
 import com.ciniticket.service.CityService;
 import com.ciniticket.service.MasterDataService;
 import com.ciniticket.service.MovieService;
+import com.ciniticket.repository.TheatreRepository;
 import com.ciniticket.service.ShowService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -35,6 +37,9 @@ public class PublicMovieController {
 
     @Autowired
     private MasterDataService masterDataService;
+
+    @Autowired
+    private TheatreRepository theatreRepository;
 
     private Long resolveSessionCityId(HttpSession session, List<City> activeCities) {
         Long sessionCityId = (Long) session.getAttribute("SELECTED_CITY_ID");
@@ -103,6 +108,16 @@ public class PublicMovieController {
 
         List<Movie> movies = movieService.filterMovies(status, effectiveCityId, languageId, genreId, keyword, date);
 
+        // Matching theatre cards shown above movie results for theatre-name searches
+        List<Theatre> matchingTheatres = Collections.emptyList();
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            matchingTheatres = theatreRepository
+                    .findNameSuggestions(keyword.trim(), java.time.LocalDateTime.now(), PageRequest.of(0, 5))
+                    .stream()
+                    .filter(t -> effectiveCityId == null || t.getCity().getId().equals(effectiveCityId))
+                    .toList();
+        }
+        model.addAttribute("matchingTheatres", matchingTheatres);
         model.addAttribute("movies", movies);
         model.addAttribute("advanceBookingMovieIds", showService.getUpcomingMovieIdsWithAdvanceShows(effectiveCityId));
         model.addAttribute("cities", activeCities);

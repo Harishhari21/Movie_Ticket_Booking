@@ -18,6 +18,8 @@ public interface ShowService {
     List<Show> getShowsByVendor(Long vendorId);
     List<Show> getShowsForMovieInCity(Long movieId, Long cityId, LocalDate date);
     List<LocalDate> getAvailableDatesForMovieInCity(Long movieId, Long cityId);
+    List<Show> getShowsForTheatre(Long theatreId, LocalDate date);
+    List<LocalDate> getAvailableDatesForTheatre(Long theatreId);
     Set<Long> getUpcomingMovieIdsWithAdvanceShows(Long cityId);
     List<Show> getAllShows();
     List<ShowSeat> getShowSeats(Long showId);

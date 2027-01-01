@@ -174,6 +174,24 @@ public class ShowServiceImpl implements ShowService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<Show> getShowsForTheatre(Long theatreId, LocalDate date) {
+        LocalDate searchDate = (date != null) ? date : LocalDate.now();
+        LocalDateTime now = LocalDateTime.now();
+        return showRepository.findByTheatreIdAndShowDateAndActiveTrueOrderByStartTimeAsc(theatreId, searchDate)
+                .stream()
+                .filter(s -> !s.getStartTime().isBefore(now))
+                .sorted(Comparator.comparing(Show::getStartTime))
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<LocalDate> getAvailableDatesForTheatre(Long theatreId) {
+        return showRepository.findAvailableDatesForTheatre(theatreId, LocalDateTime.now());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Set<Long> getUpcomingMovieIdsWithAdvanceShows(Long cityId) {
         return new HashSet<>(showRepository.findUpcomingMovieIdsWithAdvanceShows(cityId, LocalDateTime.now()));
     }

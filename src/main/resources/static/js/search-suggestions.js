@@ -18,9 +18,13 @@
             activeIndex = -1;
         }
 
-        function choose(label) {
-            input.value = label;
+        function choose(item) {
             hide();
+            if (item.type === "Theatre" && item.id) {
+                window.location.href = "/theatres/" + item.id;
+                return;
+            }
+            input.value = item.label;
             if (input.form) {
                 input.form.submit();
             }
@@ -50,7 +54,7 @@
 
                 row.addEventListener("mousedown", function (event) {
                     event.preventDefault();
-                    choose(item.label);
+                    choose(item);
                 });
                 dropdown.appendChild(row);
             });
