@@ -2,12 +2,15 @@ package com.ciniticket.repository;
 
 import com.ciniticket.entity.Booking;
 import com.ciniticket.enums.BookingStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,4 +43,62 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     @Query("SELECT COALESCE(SUM(b.totalSeats), 0) FROM Booking b WHERE b.bookingStatus = 'CONFIRMED'")
     long sumTotalTicketsSold();
+
+    @Query("""
+SELECT b FROM Booking b WHERE (:vendorId IS NULL OR b.show.theatre.vendor.id = :vendorId)
+              AND (:keyword IS NULL OR LOWER(b.user.fullName) LIKE LOWER(CONCAT('%', CAST(:keyword AS string), '%'))
+                   OR LOWER(b.user.email) LIKE LOWER(CONCAT('%', CAST(:keyword AS string), '%')))
+              AND (:movieId IS NULL OR b.show.movie.id = :movieId)
+              AND (:theatreId IS NULL OR b.show.theatre.id = :theatreId)
+              AND (:screenId IS NULL OR b.show.screen.id = :screenId)
+              AND (:status IS NULL OR b.bookingStatus = :status)
+              AND (:startDateTime IS NULL OR b.bookingDate >= :startDateTime)
+              AND (:endDateTime IS NULL OR b.bookingDate < :endDateTime) ORDER BY b.bookingDate DESC""")
+    Page<Booking> searchBookings(@Param("vendorId") Long vendorId,
+            @Param("keyword") String keyword,
+            @Param("movieId") Long movieId,
+            @Param("theatreId") Long theatreId,
+            @Param("screenId") Long screenId,
+            @Param("status") BookingStatus status,
+            @Param("startDateTime") LocalDateTime startDateTime,
+            @Param("endDateTime") LocalDateTime endDateTime,
+                                 Pageable pageable);
+
+    @Query("""
+SELECT COUNT(b), COALESCE(SUM(b.totalSeats), 0), COALESCE(SUM(b.totalAmount), 0) FROM Booking b WHERE (:vendorId IS NULL OR b.show.theatre.vendor.id = :vendorId)
+              AND (:keyword IS NULL OR LOWER(b.user.fullName) LIKE LOWER(CONCAT('%', CAST(:keyword AS string), '%'))
+                   OR LOWER(b.user.email) LIKE LOWER(CONCAT('%', CAST(:keyword AS string), '%')))
+              AND (:movieId IS NULL OR b.show.movie.id = :movieId)
+              AND (:theatreId IS NULL OR b.show.theatre.id = :theatreId)
+              AND (:screenId IS NULL OR b.show.screen.id = :screenId)
+              AND (:status IS NULL OR b.bookingStatus = :status)
+              AND (:startDateTime IS NULL OR b.bookingDate >= :startDateTime)
+              AND (:endDateTime IS NULL OR b.bookingDate < :endDateTime)""")
+    List<Object[]> summarizeBookings(@Param("vendorId") Long vendorId,
+            @Param("keyword") String keyword,
+            @Param("movieId") Long movieId,
+            @Param("theatreId") Long theatreId,
+            @Param("screenId") Long screenId,
+            @Param("status") BookingStatus status,
+            @Param("startDateTime") LocalDateTime startDateTime,
+            @Param("endDateTime") LocalDateTime endDateTime);
+
+    @Query("""
+SELECT COALESCE(SUM(b.totalAmount), 0) FROM Booking b WHERE (:vendorId IS NULL OR b.show.theatre.vendor.id = :vendorId)
+              AND (:keyword IS NULL OR LOWER(b.user.fullName) LIKE LOWER(CONCAT('%', CAST(:keyword AS string), '%'))
+                   OR LOWER(b.user.email) LIKE LOWER(CONCAT('%', CAST(:keyword AS string), '%')))
+              AND (:movieId IS NULL OR b.show.movie.id = :movieId)
+              AND (:theatreId IS NULL OR b.show.theatre.id = :theatreId)
+              AND (:screenId IS NULL OR b.show.screen.id = :screenId)
+              AND (:status IS NULL OR b.bookingStatus = :status)
+              AND (:startDateTime IS NULL OR b.bookingDate >= :startDateTime)
+              AND (:endDateTime IS NULL OR b.bookingDate < :endDateTime) AND b.bookingStatus = 'CONFIRMED'""")
+    BigDecimal sumConfirmedAmount(@Param("vendorId") Long vendorId,
+            @Param("keyword") String keyword,
+            @Param("movieId") Long movieId,
+            @Param("theatreId") Long theatreId,
+            @Param("screenId") Long screenId,
+            @Param("status") BookingStatus status,
+            @Param("startDateTime") LocalDateTime startDateTime,
+            @Param("endDateTime") LocalDateTime endDateTime);
 }

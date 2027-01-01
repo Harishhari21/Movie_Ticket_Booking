@@ -1,6 +1,7 @@
 package com.ciniticket.service.impl;
 
 import com.ciniticket.dto.BookingResponseDto;
+import com.ciniticket.dto.BookingSummaryDto;
 import com.ciniticket.dto.PaymentRequest;
 import com.ciniticket.entity.*;
 import com.ciniticket.enums.BookingStatus;
@@ -17,10 +18,13 @@ import com.ciniticket.repository.UserRepository;
 import com.ciniticket.service.*;
 import com.ciniticket.util.BookingNumberUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -245,6 +249,56 @@ public class BookingServiceImpl implements BookingService {
                 .collect(Collectors.toList());
     }
 
+@Override
+    @Transactional(readOnly = true)
+    public BookingSummaryDto getAdminBookings(String keyword, Long movieId, Long theatreId, Long screenId, BookingStatus status,
+                                              LocalDate startDate, LocalDate endDate, Pageable pageable) {
+        return getBookingsFiltered(null, keyword, movieId, theatreId, screenId, status, startDate, endDate, pageable);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public BookingSummaryDto getVendorBookingsFiltered(Long vendorId, String keyword, Long movieId, Long theatreId, Long screenId,
+                                                       BookingStatus status, LocalDate startDate, LocalDate endDate,
+                                                       Pageable pageable) {
+        return getBookingsFiltered(vendorId, keyword, movieId, theatreId, screenId, status, startDate, endDate, pageable);
+    }
+
+    private BookingSummaryDto getBookingsFiltered(Long vendorId, String keyword, Long movieId, Long theatreId, Long screenId,
+                                                  BookingStatus status, LocalDate startDate, LocalDate endDate,
+                                                  Pageable pageable) {
+        String cleanKeyword = (keyword == null || keyword.isBlank()) ? null : keyword.trim();
+        LocalDateTime startDateTime = startDate != null ? startDate.atStartOfDay() : null;
+        // Exclusive upper bound so the whole end date is included.
+        LocalDateTime endDateTime = endDate != null ? endDate.plusDays(1).atStartOfDay() : null;
+
+        Page<BookingResponseDto> bookings = bookingRepository
+                .searchBookings(vendorId, cleanKeyword, movieId, theatreId, screenId, status, startDateTime, endDateTime, pageable)
+                .map(this::mapToResponseDto);
+
+        List<Object[]> summaryRows = bookingRepository
+                .summarizeBookings(vendorId, cleanKeyword, movieId, theatreId, screenId, status, startDateTime, endDateTime);
+        long totalBookings = 0;
+        long totalTickets = 0;
+        BigDecimal totalAmount = BigDecimal.ZERO;
+        if (!summaryRows.isEmpty() && summaryRows.get(0) != null) {
+            Object[] row = summaryRows.get(0);
+            totalBookings = row[0] != null ? ((Number) row[0]).longValue() : 0;
+            totalTickets = row[1] != null ? ((Number) row[1]).longValue() : 0;
+            totalAmount = row[2] != null ? new BigDecimal(row[2].toString()) : BigDecimal.ZERO;
+        }
+        BigDecimal confirmedAmount = bookingRepository
+                .sumConfirmedAmount(vendorId, cleanKeyword, movieId, theatreId, screenId, status, startDateTime, endDateTime);
+
+        return BookingSummaryDto.builder()
+                .bookings(bookings)
+                .totalBookings(totalBookings)
+                .totalTickets(totalTickets)
+                .totalAmount(totalAmount)
+                .confirmedAmount(confirmedAmount != null ? confirmedAmount : BigDecimal.ZERO)
+                .build();
+    }
+
     private BookingResponseDto mapToResponseDto(Booking booking) {
         Show show = booking.getShow();
         List<String> seatNums = booking.getBookingSeats().stream()
@@ -273,6 +327,9 @@ public class BookingServiceImpl implements BookingService {
         return BookingResponseDto.builder()
                 .bookingId(booking.getId())
                 .bookingNumber(booking.getBookingNumber())
+                .userName(booking.getUser() != null ? booking.getUser().getFullName() : null)
+                .userEmail(booking.getUser() != null ? booking.getUser().getEmail() : null)
+                .userPhone(booking.getUser() != null ? booking.getUser().getPhoneNumber() : null)
                 .movieTitle(show.getMovie().getTitle())
                 .posterUrl(show.getMovie().getPosterUrl())
                 .theatreName(show.getTheatre().getTheatreName())

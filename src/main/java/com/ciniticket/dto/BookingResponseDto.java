@@ -17,6 +17,9 @@ import java.util.List;
 public class BookingResponseDto {
     private Long bookingId;
     private String bookingNumber;
+    private String userName;
+    private String userEmail;
+    private String userPhone;
     private String movieTitle;
     private String posterUrl;
     private String theatreName;

@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('Bookings - Admin')}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+
+    <main th:replace="~{common/bookings-list :: bookings_list('All Bookings', 'Every user booking across all theatres, latest first')}"></main>
+
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+</body>
+</html>

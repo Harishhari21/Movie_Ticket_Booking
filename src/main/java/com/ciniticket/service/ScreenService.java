@@ -13,6 +13,8 @@ public interface ScreenService {
     Screen addScreen(Long vendorId, ScreenDto screenDto);
     Screen getScreenById(Long screenId);
     List<Screen> getScreensByTheatre(Long theatreId);
+    List<Screen> getAllScreens();
+    List<Screen> getScreensByVendor(Long vendorId);
     List<Seat> getSeatsByScreen(Long screenId);
     List<SeatCategory> getSeatCategoriesByScreen(Long screenId);
     SeatCategory saveScreenSeatCategory(Long screenId, Long vendorId, SeatCategoryDto categoryDto);

@@ -206,6 +206,18 @@ public class ScreenServiceImpl implements ScreenService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<Screen> getAllScreens() {
+        return screenRepository.findAllByOrderByTheatreTheatreNameAscScreenNameAsc();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Screen> getScreensByVendor(Long vendorId) {
+        return screenRepository.findByTheatreVendorIdOrderByTheatreTheatreNameAscScreenNameAsc(vendorId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<Seat> getSeatsByScreen(Long screenId) {
         return seatRepository.findByScreenIdAndActiveTrueOrderByRowLabelAscColumnNumberAsc(screenId);
     }

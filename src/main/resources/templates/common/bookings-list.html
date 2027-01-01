@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<main th:fragment="bookings_list(title, subtitle)" class="container py-4 my-3">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1 text-dark"><i class="bi bi-ticket-perforated text-danger me-2"></i><span th:text="${title}">Bookings</span></h3>
+            <p class="text-muted small mb-0" th:text="${subtitle}">All ticket bookings, latest first</p>
+        </div>
+    </div>
+
+    <!-- Period quick filters -->
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a th:href="@{${bookingsBaseUrl}(period='today', keyword=${keyword}, movieId=${movieId}, theatreId=${theatreId}, screenId=${screenId}, status=${status})}"
+           class="btn btn-sm rounded-pill px-3"
+           th:classappend="${period == 'today'} ? 'btn-danger' : 'btn-outline-secondary'">Today (Daily)</a>
+        <a th:href="@{${bookingsBaseUrl}(period='week', keyword=${keyword}, movieId=${movieId}, theatreId=${theatreId}, screenId=${screenId}, status=${status})}"
+           class="btn btn-sm rounded-pill px-3"
+           th:classappend="${period == 'week'} ? 'btn-danger' : 'btn-outline-secondary'">This Week (Weekly)</a>
+        <a th:href="@{${bookingsBaseUrl}(period='month', keyword=${keyword}, movieId=${movieId}, theatreId=${theatreId}, screenId=${screenId}, status=${status})}"
+           class="btn btn-sm rounded-pill px-3"
+           th:classappend="${period == 'month'} ? 'btn-danger' : 'btn-outline-secondary'">This Month (Monthly)</a>
+        <a th:href="@{${bookingsBaseUrl}(period='all', keyword=${keyword}, movieId=${movieId}, theatreId=${theatreId}, screenId=${screenId}, status=${status}, startDate=${startDate}, endDate=${endDate})}"
+           class="btn btn-sm rounded-pill px-3"
+           th:classappend="${period == 'all'} ? 'btn-danger' : 'btn-outline-secondary'">All</a>
+    </div>
+
+    <!-- Filters -->
+    <div class="card border-0 shadow-sm p-3 mb-4 rounded-4 bg-white">
+        <form th:action="${bookingsBaseUrl}" method="get" class="row g-2 align-items-end">
+            <input type="hidden" name="period" value="all">
+            <div class="col-md-3">
+                <label class="form-label small fw-bold text-muted mb-1">Search User</label>
+                <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm"
+                       placeholder="Name or email...">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold text-muted mb-1">Booked From</label>
+                <input type="date" name="startDate" th:value="${startDate}" class="form-control form-control-sm">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold text-muted mb-1">Booked To</label>
+                <input type="date" name="endDate" th:value="${endDate}" class="form-control form-control-sm">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold text-muted mb-1">Movie</label>
+                <select name="movieId" class="form-select form-select-sm">
+                    <option value="">All Movies</option>
+                    <option th:each="m : ${movies}" th:value="${m.id}" th:text="${m.title}"
+                            th:selected="${movieId != null and movieId == m.id}">Movie</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold text-muted mb-1">Theatre</label>
+                <select name="theatreId" class="form-select form-select-sm">
+                    <option value="">All Theatres</option>
+                    <option th:each="t : ${theatres}" th:value="${t.id}" th:text="${t.theatreName}"
+                            th:selected="${theatreId != null and theatreId == t.id}">Theatre</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold text-muted mb-1">Screen</label>
+                <select name="screenId" class="form-select form-select-sm">
+                    <option value="">All Screens</option>
+                    <option th:each="sc : ${screens}" th:value="${sc.id}"
+                            th:text="${sc.theatre.theatreName + ' - ' + sc.screenName}"
+                            th:selected="${screenId != null and screenId == sc.id}">Screen</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold text-muted mb-1">Status</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">All Statuses</option>
+                    <option th:each="st : ${statuses}" th:value="${st}" th:text="${st}"
+                            th:selected="${status != null and status == st}">CONFIRMED</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-danger btn-sm px-3"><i class="bi bi-funnel me-1"></i> Apply</button>
+                <a th:href="${bookingsBaseUrl}" class="btn btn-outline-secondary btn-sm px-3">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Summary (reflects current filters) -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card border-start border-4 border-primary h-100">
+                <div class="stat-label">Total Bookings</div>
+                <div class="stat-number text-primary" th:text="${summary.totalBookings}">0</div>
+                <small class="text-muted">for selected filters</small>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card border-start border-4 border-info h-100">
+                <div class="stat-label">Tickets</div>
+                <div class="stat-number text-info" th:text="${summary.totalTickets}">0</div>
+                <small class="text-muted">seats booked</small>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card border-start border-4 border-success h-100">
+                <div class="stat-label">Total Amount</div>
+                <div class="stat-number text-success">₹<span th:text="${#numbers.formatDecimal(summary.totalAmount, 1, 2)}">0.00</span></div>
+                <small class="text-muted">all statuses in selection</small>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card border-start border-4 border-danger h-100">
+                <div class="stat-label">Confirmed Amount</div>
+                <div class="stat-number text-danger">₹<span th:text="${#numbers.formatDecimal(summary.confirmedAmount, 1, 2)}">0.00</span></div>
+                <small class="text-muted">confirmed bookings only</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bookings Table -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Booking</th>
+                        <th>User</th>
+                        <th>Movie</th>
+                        <th>Theatre / Screen</th>
+                        <th>Show</th>
+                        <th>Seats</th>
+                        <th class="text-end">Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="b : ${summary.bookings.content}">
+                        <td>
+                            <span class="font-monospace fw-bold text-dark d-block" th:text="${b.bookingNumber}">CINI-BK-1001</span>
+                            <small class="text-muted text-nowrap"
+                                   th:text="${#temporals.format(b.bookingTime, 'dd MMM yyyy') + ', ' + #strings.toUpperCase(#temporals.format(b.bookingTime, 'h:mm a'))}">01 Jan 2027</small>
+                        </td>
+                        <td>
+                            <b class="text-dark d-block" th:text="${b.userName}">User Name</b>
+                            <small class="text-muted d-block" th:text="${b.userEmail}">user@email.com</small>
+                            <small class="text-muted" th:text="${b.userPhone}">9876543210</small>
+                        </td>
+                        <td class="fw-semibold text-dark" th:text="${b.movieTitle}">Movie</td>
+                        <td>
+                            <span class="d-block" th:text="${b.theatreName}">Theatre</span>
+                            <small class="text-muted" th:text="${b.screenName + ' • ' + b.cityName}">Screen</small>
+                        </td>
+                        <td class="text-nowrap">
+                            <span class="d-block" th:text="${#temporals.format(b.showDate, 'dd MMM yyyy')}">01 Jan 2027</span>
+                            <small class="text-muted" th:text="${#strings.toUpperCase(#temporals.format(b.showStartTime, 'h:mm a'))}">10:30 AM</small>
+                        </td>
+                        <td>
+                            <span class="fw-bold d-block" th:text="${#strings.listJoin(b.seatNumbers, ', ')}">A1, A2</span>
+                            <small class="text-muted" th:text="${b.totalSeats + ' seat(s)'}">2 seat(s)</small>
+                        </td>
+                        <td class="text-end fw-bold text-dark">₹<span th:text="${#numbers.formatDecimal(b.totalAmount, 1, 2)}">300.00</span></td>
+                        <td>
+                            <span class="badge d-block mb-1"
+                                  th:classappend="${b.bookingStatus.name() == 'CONFIRMED' ? 'bg-success' : (b.bookingStatus.name() == 'CANCELLED' ? 'bg-danger' : 'bg-warning text-dark')}"
+                                  th:text="${b.bookingStatus}">CONFIRMED</span>
+                            <span class="badge"
+                                  th:classappend="${b.paymentStatus.name() == 'SUCCESS' ? 'bg-success' : (b.paymentStatus.name() == 'REFUNDED' ? 'bg-info text-dark' : 'bg-secondary')}"
+                                  th:text="${b.paymentStatus}">SUCCESS</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${summary.bookings.empty}">
+                        <td colspan="8" class="text-center text-muted py-4">No bookings found for the selected filters.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-3" th:if="${summary.bookings.totalPages > 1}">
+        <small class="text-muted">
+            Page <span th:text="${summary.bookings.number + 1}">1</span> of
+            <span th:text="${summary.bookings.totalPages}">1</span>
+            (<span th:text="${summary.bookings.totalElements}">0</span> bookings)
+        </small>
+        <nav>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" th:classappend="${summary.bookings.first} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{${bookingsBaseUrl}(page=${summary.bookings.number - 1}, period=${period}, keyword=${keyword}, movieId=${movieId}, theatreId=${theatreId}, screenId=${screenId}, status=${status}, startDate=${startDate}, endDate=${endDate})}">Previous</a>
+                </li>
+                <li class="page-item"
+                    th:each="i : ${#numbers.sequence(pageStart, pageEnd)}"
+                    th:classappend="${i == summary.bookings.number} ? 'active'">
+                    <a class="page-link" th:text="${i + 1}"
+                       th:href="@{${bookingsBaseUrl}(page=${i}, period=${period}, keyword=${keyword}, movieId=${movieId}, theatreId=${theatreId}, screenId=${screenId}, status=${status}, startDate=${startDate}, endDate=${endDate})}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${summary.bookings.last} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{${bookingsBaseUrl}(page=${summary.bookings.number + 1}, period=${period}, keyword=${keyword}, movieId=${movieId}, theatreId=${theatreId}, screenId=${screenId}, status=${status}, startDate=${startDate}, endDate=${endDate})}">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</main>
+</body>
+</html>

@@ -13,6 +13,8 @@ import java.util.List;
 public interface ScreenRepository extends JpaRepository<Screen, Long> {
     List<Screen> findByTheatreId(Long theatreId);
     List<Screen> findByTheatreIdAndActiveTrue(Long theatreId);
+    List<Screen> findByTheatreVendorIdOrderByTheatreTheatreNameAscScreenNameAsc(Long vendorId);
+    List<Screen> findAllByOrderByTheatreTheatreNameAscScreenNameAsc();
     long countByTheatreVendorId(Long vendorId);
     boolean existsByTheatreIdAndScreenNameIgnoreCaseAndIdNot(Long theatreId, String screenName, Long id);
 
