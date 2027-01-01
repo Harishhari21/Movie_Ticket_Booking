@@ -69,7 +69,7 @@ public class PublicTheatreController {
         model.addAttribute("availableDates", availableDates);
         model.addAttribute("showsByMovie", showsByMovie);
         model.addAttribute("todayDate", LocalDate.now());
-        model.addAttribute("cities", cityService.getAllActiveCities());
+        model.addAttribute("cities", cityService.getCitiesWithActiveShows());
 
         return "public/theatre-details";
     }

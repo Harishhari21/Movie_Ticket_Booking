@@ -84,7 +84,8 @@
             </div>
         </div>
 
-        <!-- Upcoming Movies Section -->
+        <!-- Upcoming Movies Section (hidden when there are no upcoming movies) -->
+        <th:block th:if="${upcomingMovies != null and !upcomingMovies.isEmpty()}">
         <div class="d-flex justify-content-between align-items-center mb-4 mt-5">
             <div>
                 <h3 class="fw-bold mb-1 text-dark">
@@ -127,6 +128,7 @@
                 </div>
             </div>
         </div>
+        </th:block>
     </main>
 
     <div th:replace="~{common/footer :: cini_footer}"></div>

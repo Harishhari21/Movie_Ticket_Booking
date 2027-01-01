@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -55,6 +56,14 @@ public class CityServiceImpl implements CityService {
     @Transactional(readOnly = true)
     public List<City> getAllActiveCities() {
         return cityRepository.findByActiveTrueOrderByCityNameAsc();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<City> getCitiesWithActiveShows() {
+        List<City> cities = cityRepository.findCitiesWithUpcomingShows(LocalDateTime.now());
+        // Fall back to all active cities so selectors are never empty
+        return cities.isEmpty() ? getAllActiveCities() : cities;
     }
 
     @Override

@@ -33,7 +33,7 @@ public class HomeController {
 
     @GetMapping("/")
     public String index(Model model, HttpSession session) {
-        List<City> cities = cityService.getAllActiveCities();
+        List<City> cities = cityService.getCitiesWithActiveShows();
         model.addAttribute("cities", cities);
 
         // Check if city is selected in session, else default to first city

@@ -8,12 +8,6 @@
                 <p class="small text-secondary">
                     Your premier real-world movie ticket booking and theatre management platform. Experience instant seat reservations, transparent pricing, and instant QR admission.
                 </p>
-                <div class="d-flex gap-3 text-secondary fs-5 mt-3">
-                    <a href="#"><i class="bi bi-facebook"></i></a>
-                    <a href="#"><i class="bi bi-twitter-x"></i></a>
-                    <a href="#"><i class="bi bi-instagram"></i></a>
-                    <a href="#"><i class="bi bi-youtube"></i></a>
-                </div>
             </div>
             <div class="col-lg-2 col-md-6">
                 <h6 class="text-white fw-bold mb-3">Quick Links</h6>
@@ -27,10 +21,9 @@
             <div class="col-lg-3 col-md-6">
                 <h6 class="text-white fw-bold mb-3">Major Cities</h6>
                 <ul class="list-unstyled small d-flex flex-column gap-2">
-                    <li><a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#cityModal">Hyderabad</a></li>
-                    <li><a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#cityModal">Bangalore</a></li>
-                    <li><a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#cityModal">Chennai</a></li>
-                    <li><a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#cityModal">Mumbai</a></li>
+                    <li th:each="city : ${cities}">
+                        <a th:href="@{/movies(cityId=${city.id})}" th:text="${city.cityName}">City</a>
+                    </li>
                 </ul>
             </div>
             <div class="col-lg-3 col-md-6">
@@ -44,11 +37,11 @@
         <hr class="border-secondary my-4">
 
         <div class="d-flex flex-wrap justify-content-between align-items-center small text-secondary">
-            <div>&copy; 2026 Cini Ticket. All rights reserved. Educational Project System.</div>
+            <div th:text="'© ' + ${#dates.year(#dates.createNow())} + ' Cini Ticket. All rights reserved. Educational Project System.'">&copy; Cini Ticket. All rights reserved. Educational Project System.</div>
             <div class="d-flex gap-3">
-                <a href="#">Privacy Policy</a>
-                <a href="#">Terms of Service</a>
-                <a href="#">Cancellation & Refund Policy</a>
+                <a th:href="@{/privacy-policy}">Privacy Policy</a>
+                <a th:href="@{/terms}">Terms of Service</a>
+                <a th:href="@{/cancellation-policy}">Cancellation &amp; Refund Policy</a>
             </div>
         </div>
     </div>

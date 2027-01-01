@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnPanLeft = document.getElementById('btn-pan-left');
     const btnPanRight = document.getElementById('btn-pan-right');
 
-    const MIN_ZOOM = 0.50;
+    const MIN_ZOOM = 0.25;
     const MAX_ZOOM = 1.50;
     const ZOOM_STEP = 0.12;
 
@@ -151,8 +151,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }, true);
 
-    // Always start cleanly at Seat 1 on the left (never clipped!)
-    applyZoom(currentZoom);
+    // Auto-fit the whole map to the screen on load (mobile too), starting at Seat 1
+    fitToViewport();
     viewport.scrollLeft = 0;
     updatePanButtons();
+    // Re-fit once after layout/fonts settle, in case widths changed
+    requestAnimationFrame(fitToViewport);
 });

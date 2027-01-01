@@ -9,6 +9,7 @@ public interface CityService {
     City updateCity(Long cityId, String cityName, String stateName, boolean active);
     City getCityById(Long cityId);
     List<City> getAllActiveCities();
+    List<City> getCitiesWithActiveShows();
     List<City> getAllCities();
     void toggleCityStatus(Long cityId);
 }

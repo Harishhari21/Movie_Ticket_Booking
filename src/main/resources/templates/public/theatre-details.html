@@ -11,8 +11,7 @@
             <h1 class="display-5 fw-bold mb-2" th:text="${theatre.theatreName}">Theatre Name</h1>
             <p class="text-light opacity-75 mb-1">
                 <i class="bi bi-pin-map me-1 text-danger"></i>
-                <span th:text="${theatre.addressLine}">Address</span>,
-                <span th:text="${theatre.city.cityName}">City</span>,
+                <span th:text="${theatre.addressLine}">Address</span><span th:if="${!#strings.containsIgnoreCase(theatre.addressLine, theatre.city.cityName)}">, <span th:text="${theatre.city.cityName}">City</span></span>,
                 <span th:text="${theatre.stateName}">State</span>
                 <span th:text="${theatre.pincode}">500001</span>
             </p>

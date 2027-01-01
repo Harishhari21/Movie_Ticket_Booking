@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/header :: common_header('Terms of Service')}"></head>
+<body>
+    <div th:replace="~{common/navbar :: cini_navbar}"></div>
+    <main class="container py-5 my-3">
+        <div class="card border-0 shadow-sm rounded-4 bg-white p-4 p-md-5 mx-auto" style="max-width: 820px;">
+            <h3 class="fw-bold mb-3"><i class="bi bi-file-text text-danger me-2"></i>Terms of Service</h3>
+            <p class="text-muted">By using Cini Ticket you agree to these terms.</p>
+            <ul class="text-muted">
+                <li>You are responsible for keeping your account password safe and for activity under your account.</li>
+                <li>Show timings, screens, and seat availability are shown as provided by theatres and may change.</li>
+                <li>Selected seats are held for a limited time during checkout; a booking is confirmed only after payment succeeds.</li>
+                <li>Please reach the theatre before the show time and carry your ticket QR code for entry.</li>
+                <li>Do not misuse the platform, including fake bookings or attempts to access other users' accounts.</li>
+            </ul>
+            <p class="text-muted mb-0">For any question about these terms, contact us at support@ciniticket.com.</p>
+        </div>
+    </main>
+    <div th:replace="~{common/footer :: cini_footer}"></div>
+</body>
+</html>

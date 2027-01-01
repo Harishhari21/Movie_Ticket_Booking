@@ -71,7 +71,7 @@ public class PublicMovieController {
         if (status == MovieStatus.INACTIVE) {
             status = null;
         }
-        List<City> activeCities = cityService.getAllActiveCities();
+        List<City> activeCities = cityService.getCitiesWithActiveShows();
         Long sessionCityId = resolveSessionCityId(session, activeCities);
 
         // Default Hyderabad; cityId=0 explicitly means "All Cities"; reset returns to Hyderabad
@@ -143,7 +143,7 @@ public class PublicMovieController {
         Movie movie = movieService.getMovieById(movieId);
         LocalDate selectedDate = (date != null) ? date : LocalDate.now();
 
-        List<City> activeCities = cityService.getAllActiveCities();
+        List<City> activeCities = cityService.getCitiesWithActiveShows();
         Long cityId = resolveSessionCityId(session, activeCities);
 
         // Only dates where this movie actually has active upcoming shows in the selected city
@@ -168,7 +168,7 @@ public class PublicMovieController {
         model.addAttribute("selectedDate", selectedDate);
         model.addAttribute("availableDates", availableDates);
         model.addAttribute("showsByTheatre", showsByTheatre);
-        model.addAttribute("cities", cityService.getAllActiveCities());
+        model.addAttribute("cities", cityService.getCitiesWithActiveShows());
 
         return "public/movie-details";
     }
