@@ -9,12 +9,15 @@ import com.ciniticket.service.BookingService;
 import com.ciniticket.service.ReportService;
 import com.ciniticket.service.ShowService;
 import com.ciniticket.service.VendorService;
+import com.ciniticket.util.PaginationUtil;
+import org.springframework.data.domain.Page;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -39,16 +42,20 @@ public class AdminDashboardController {
     private ShowService showService;
 
     @GetMapping("/dashboard")
-    public String showAdminDashboard(Model model) {
+    public String showAdminDashboard(@RequestParam(value = "showsPage", defaultValue = "0") int showsPage,
+                                     @RequestParam(value = "salesPage", defaultValue = "0") int salesPage,
+                                     Model model) {
         DashboardStatsDto stats = reportService.getAdminDashboardStats();
         List<Vendor> pendingVendors = vendorService.getPendingVendors();
-        List<Show> shows = showService.getAllShows();
+        Page<Show> shows = PaginationUtil.paginate(showService.getAllShows(), showsPage, 10);
 
         model.addAttribute("stats", stats);
         model.addAttribute("pendingVendors", pendingVendors);
         model.addAttribute("shows", shows);
-        model.addAttribute("seatStatsMap", showService.getShowSeatStatsMap(shows));
-        model.addAttribute("recentBookings", bookingService.getAllBookings());
+        model.addAttribute("seatStatsMap", showService.getShowSeatStatsMap(shows.getContent()));
+        model.addAttribute("recentBookings", PaginationUtil.paginate(bookingService.getAllBookings(), salesPage, 10));
+        model.addAttribute("showsQuery", PaginationUtil.queryString(java.util.Map.of("salesPage", salesPage)));
+        model.addAttribute("salesQuery", PaginationUtil.queryString(java.util.Map.of("showsPage", showsPage)));
 
         return "admin/dashboard";
     }

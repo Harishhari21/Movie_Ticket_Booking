@@ -3,6 +3,7 @@ package com.ciniticket.controller.admin;
 import com.ciniticket.entity.User;
 import com.ciniticket.service.BookingService;
 import com.ciniticket.service.UserService;
+import com.ciniticket.util.PaginationUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -22,10 +23,11 @@ public class AdminUserController {
     private BookingService bookingService;
 
     @GetMapping
-    public String listUsers(@RequestParam(value = "keyword", required = false) String keyword, Model model) {
-        List<User> customers = userService.searchCustomers(keyword);
-        model.addAttribute("users", customers);
+    public String listUsers(@RequestParam(value = "keyword", required = false) String keyword,
+                            @RequestParam(value = "page", defaultValue = "0") int page, Model model) {
+        model.addAttribute("users", PaginationUtil.paginate(userService.searchCustomers(keyword), page, 20));
         model.addAttribute("keyword", keyword);
+        model.addAttribute("paginationQuery", PaginationUtil.queryString(java.util.Map.of("keyword", keyword != null ? keyword : "")));
         return "admin/users";
     }
 

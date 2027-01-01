@@ -71,6 +71,7 @@
                 </table>
             </div>
         </div>
+        <div th:replace="~{common/pagination :: pagination(${movies}, '/admin/movies', 'page', ${''}, 'movies')}"></div>
     </main>
 
     <div th:replace="~{common/footer :: cini_footer}"></div>

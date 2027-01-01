@@ -11,6 +11,7 @@ import com.ciniticket.service.BookingService;
 import com.ciniticket.service.ReportService;
 import com.ciniticket.service.TheatreService;
 import com.ciniticket.service.VendorService;
+import com.ciniticket.util.PaginationUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -40,10 +41,11 @@ public class AdminVendorController {
     private ScreenService screenService;
 
     @GetMapping
-    public String listVendors(@RequestParam(value = "keyword", required = false) String keyword, Model model) {
-        List<Vendor> vendors = vendorService.searchVendors(keyword);
-        model.addAttribute("vendors", vendors);
+    public String listVendors(@RequestParam(value = "keyword", required = false) String keyword,
+                              @RequestParam(value = "page", defaultValue = "0") int page, Model model) {
+        model.addAttribute("vendors", PaginationUtil.paginate(vendorService.searchVendors(keyword), page, 20));
         model.addAttribute("keyword", keyword);
+        model.addAttribute("paginationQuery", PaginationUtil.queryString(java.util.Map.of("keyword", keyword != null ? keyword : "")));
         return "admin/vendors";
     }
 

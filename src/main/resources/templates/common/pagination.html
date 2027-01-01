@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  Shared pagination bar, same look as the bookings pages.
+  Usage: th:replace="~{common/pagination :: pagination(${shows}, '/vendor/shows', 'page', '', 'shows')}"
+  query = pre-encoded filter query string (no '?'), preserved in every page link.
+-->
+<div th:fragment="pagination(page, baseUrl, pageParam, query, label)"
+     class="d-flex flex-wrap justify-content-between align-items-center mt-3"
+     th:if="${page != null and page.totalPages > 1}"
+     th:with="start=${page.number < 2 ? 0 : (page.number > page.totalPages - 3 ? (page.totalPages - 5 < 0 ? 0 : page.totalPages - 5) : page.number - 2)},
+              end=${start + 4 > page.totalPages - 1 ? page.totalPages - 1 : start + 4},
+              prefix=${baseUrl + '?' + (query != null and !query.isEmpty() ? query + '&' : '') + pageParam + '='}">
+    <small class="text-muted">
+        Page <span th:text="${page.number + 1}">1</span> of
+        <span th:text="${page.totalPages}">1</span>
+        (<span th:text="${page.totalElements}">0</span> <span th:text="${label}">items</span>)
+    </small>
+    <nav>
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+                <a class="page-link" th:href="|${prefix}${page.number - 1}|">Previous</a>
+            </li>
+            <li class="page-item"
+                th:each="i : ${#numbers.sequence(start, end)}"
+                th:classappend="${i == page.number} ? 'active'">
+                <a class="page-link" th:text="${i + 1}" th:href="|${prefix}${i}|">1</a>
+            </li>
+            <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+                <a class="page-link" th:href="|${prefix}${page.number + 1}|">Next</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>

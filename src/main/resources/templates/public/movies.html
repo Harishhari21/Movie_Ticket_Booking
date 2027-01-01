@@ -129,7 +129,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-12" th:if="${#lists.isEmpty(movies)}">
+            <div class="col-12" th:if="${movies.empty}">
                 <div class="alert alert-light text-center py-5 border shadow-sm rounded-4">
                     <i class="bi bi-search text-muted display-4 d-block mb-3"></i>
                     <h5>No movies found matching your filters</h5>
@@ -138,6 +138,7 @@
                 </div>
             </div>
         </div>
+        <div th:replace="~{common/pagination :: pagination(${movies}, '/movies', 'page', ${paginationQuery}, 'movies')}"></div>
     </main>
 
     <div th:replace="~{common/footer :: cini_footer}"></div>

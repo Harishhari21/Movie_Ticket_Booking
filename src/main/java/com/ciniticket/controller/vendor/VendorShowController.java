@@ -18,6 +18,8 @@ import com.ciniticket.service.ScreenService;
 import com.ciniticket.service.ShowService;
 import com.ciniticket.service.TheatreService;
 import com.ciniticket.service.VendorService;
+import com.ciniticket.util.PaginationUtil;
+import org.springframework.data.domain.Page;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -86,12 +88,14 @@ public class VendorShowController {
     }
 
     @GetMapping
-    public String listShows(HttpSession session, Model model) {
+    public String listShows(@RequestParam(value = "page", defaultValue = "0") int page,
+                            HttpSession session, Model model) {
         UserSessionDto userSession = (UserSessionDto) session.getAttribute(AuthInterceptor.SESSION_USER_KEY);
         Long vendorId = resolveVendorId(userSession);
-        List<Show> shows = (vendorId != null) ? showService.getShowsByVendor(vendorId) : Collections.emptyList();
+        List<Show> allShows = (vendorId != null) ? showService.getShowsByVendor(vendorId) : Collections.emptyList();
+        Page<Show> shows = PaginationUtil.paginate(allShows, page, 20);
         model.addAttribute("shows", shows);
-        model.addAttribute("seatStatsMap", showService.getShowSeatStatsMap(shows));
+        model.addAttribute("seatStatsMap", showService.getShowSeatStatsMap(shows.getContent()));
         model.addAttribute("now", LocalDateTime.now());
         return "vendor/shows";
     }

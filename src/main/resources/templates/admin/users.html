@@ -67,6 +67,7 @@
                 </table>
             </div>
         </div>
+        <div th:replace="~{common/pagination :: pagination(${users}, '/admin/users', 'page', ${paginationQuery}, 'users')}"></div>
     </main>
 
     <div th:replace="~{common/footer :: cini_footer}"></div>

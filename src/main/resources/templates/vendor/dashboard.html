@@ -120,6 +120,7 @@
                     <div class="alert alert-light text-center py-4 text-muted small" th:if="${shows.isEmpty()}">
                         No shows scheduled yet. Click "Schedule Show" to start selling tickets!
                     </div>
+                    <div th:replace="~{common/pagination :: pagination(${shows}, '/vendor/dashboard', 'showsPage', ${showsQuery}, 'shows')}"></div>
                 </div>
             </div>
 
@@ -158,6 +159,7 @@
                     <div class="alert alert-light text-center py-4 text-muted small" th:if="${recentBookings.isEmpty()}">
                         No bookings placed for your theatres yet.
                     </div>
+                    <div th:replace="~{common/pagination :: pagination(${recentBookings}, '/vendor/dashboard', 'salesPage', ${salesQuery}, 'sales')}"></div>
                 </div>
             </div>
         </div>

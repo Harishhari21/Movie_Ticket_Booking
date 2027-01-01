@@ -12,12 +12,15 @@ import com.ciniticket.service.ReportService;
 import com.ciniticket.service.ShowService;
 import com.ciniticket.service.TheatreService;
 import com.ciniticket.service.VendorService;
+import com.ciniticket.util.PaginationUtil;
+import org.springframework.data.domain.Page;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.Collections;
 import java.util.List;
@@ -59,7 +62,9 @@ public class VendorDashboardController {
     }
 
     @GetMapping("/dashboard")
-    public String showVendorDashboard(HttpSession session, Model model) {
+    public String showVendorDashboard(@RequestParam(value = "showsPage", defaultValue = "0") int showsPage,
+                                      @RequestParam(value = "salesPage", defaultValue = "0") int salesPage,
+                                      HttpSession session, Model model) {
         UserSessionDto userSession = (UserSessionDto) session.getAttribute(AuthInterceptor.SESSION_USER_KEY);
         Vendor vendor = resolveVendor(userSession);
 
@@ -69,14 +74,16 @@ public class VendorDashboardController {
 
         DashboardStatsDto stats = reportService.getVendorDashboardStats(vendor.getId());
         List<Theatre> theatres = theatreService.getTheatresByVendor(vendor.getId());
-        List<Show> shows = showService.getShowsByVendor(vendor.getId());
-        List<BookingResponseDto> recentBookings = bookingService.getVendorBookings(vendor.getId());
+        Page<Show> shows = PaginationUtil.paginate(showService.getShowsByVendor(vendor.getId()), showsPage, 10);
+        Page<BookingResponseDto> recentBookings = PaginationUtil.paginate(bookingService.getVendorBookings(vendor.getId()), salesPage, 10);
 
         model.addAttribute("vendor", vendor);
         model.addAttribute("stats", stats);
         model.addAttribute("theatres", theatres);
         model.addAttribute("shows", shows);
-        model.addAttribute("seatStatsMap", showService.getShowSeatStatsMap(shows));
+        model.addAttribute("seatStatsMap", showService.getShowSeatStatsMap(shows.getContent()));
+        model.addAttribute("showsQuery", PaginationUtil.queryString(java.util.Map.of("salesPage", salesPage)));
+        model.addAttribute("salesQuery", PaginationUtil.queryString(java.util.Map.of("showsPage", showsPage)));
         model.addAttribute("recentBookings", recentBookings);
 
         return "vendor/dashboard";

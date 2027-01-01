@@ -7,6 +7,7 @@ import com.ciniticket.enums.CertificateType;
 import com.ciniticket.enums.MovieStatus;
 import com.ciniticket.service.MasterDataService;
 import com.ciniticket.service.MovieService;
+import com.ciniticket.util.PaginationUtil;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -39,9 +40,8 @@ public class AdminMovieController {
     private String uploadDir;
 
     @GetMapping
-    public String listMovies(Model model) {
-        List<Movie> movies = movieService.getAllMovies();
-        model.addAttribute("movies", movies);
+    public String listMovies(@RequestParam(value = "page", defaultValue = "0") int page, Model model) {
+        model.addAttribute("movies", PaginationUtil.paginate(movieService.getAllMovies(), page, 20));
         return "admin/movies";
     }
 

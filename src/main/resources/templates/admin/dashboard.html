@@ -142,6 +142,7 @@
             <div class="alert alert-light text-center py-4 text-muted small mb-0" th:if="${shows == null or shows.isEmpty()}">
                 No shows scheduled across any theatres yet.
             </div>
+            <div th:replace="~{common/pagination :: pagination(${shows}, '/admin/dashboard', 'showsPage', ${showsQuery}, 'shows')}"></div>
         </div>
 
         <!-- Recent System Bookings Table -->
@@ -183,6 +184,7 @@
                     </tbody>
                 </table>
             </div>
+            <div th:replace="~{common/pagination :: pagination(${recentBookings}, '/admin/dashboard', 'salesPage', ${salesQuery}, 'bookings')}"></div>
         </div>
     </main>
 

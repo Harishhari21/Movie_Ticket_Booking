@@ -61,7 +61,8 @@ public class VendorTheatreController {
     }
 
     @GetMapping
-    public String listTheatres(HttpSession session, Model model) {
+    public String listTheatres(@org.springframework.web.bind.annotation.RequestParam(value = "page", defaultValue = "0") int page,
+                               HttpSession session, Model model) {
         UserSessionDto userSession = (UserSessionDto) session.getAttribute(AuthInterceptor.SESSION_USER_KEY);
         Long vendorId = resolveVendorId(userSession);
         if (vendorId == null) {
@@ -69,8 +70,8 @@ public class VendorTheatreController {
             return "redirect:/login?error=session_expired";
         }
 
-        List<Theatre> theatres = theatreService.getTheatresByVendor(vendorId);
-        model.addAttribute("theatres", theatres);
+        model.addAttribute("theatres", com.ciniticket.util.PaginationUtil.paginate(
+                theatreService.getTheatresByVendor(vendorId), page, 12));
         return "vendor/theatres";
     }
 

@@ -9,6 +9,7 @@ import com.ciniticket.service.MasterDataService;
 import com.ciniticket.service.MovieService;
 import com.ciniticket.repository.TheatreRepository;
 import com.ciniticket.service.ShowService;
+import com.ciniticket.util.PaginationUtil;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
@@ -66,6 +67,7 @@ public class PublicMovieController {
                                @RequestParam(value = "keyword", required = false) String keyword,
                                @RequestParam(value = "date", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
                                @RequestParam(value = "reset", required = false) Boolean reset,
+                               @RequestParam(value = "page", defaultValue = "0") int page,
                                Model model,
                                HttpSession session) {
         if (status == MovieStatus.INACTIVE) {
@@ -106,7 +108,8 @@ public class PublicMovieController {
         // Auto-promote any upcoming movies whose release date has arrived
         movieService.promoteReleasedUpcomingMovies();
 
-        List<Movie> movies = movieService.filterMovies(status, effectiveCityId, languageId, genreId, keyword, date);
+        org.springframework.data.domain.Page<Movie> movies = PaginationUtil.paginate(
+                movieService.filterMovies(status, effectiveCityId, languageId, genreId, keyword, date), page, 12);
 
         // Matching theatre cards shown above movie results for theatre-name searches
         List<Theatre> matchingTheatres = Collections.emptyList();
@@ -131,6 +134,14 @@ public class PublicMovieController {
         model.addAttribute("selectedDate", date);
         model.addAttribute("todayDate", LocalDate.now());
         model.addAttribute("tomorrowDate", LocalDate.now().plusDays(1));
+        java.util.Map<String, Object> filterParams = new java.util.LinkedHashMap<>();
+        filterParams.put("status", status);
+        filterParams.put("cityId", effectiveCityId != null ? effectiveCityId : 0);
+        filterParams.put("languageId", languageId);
+        filterParams.put("genreId", genreId);
+        filterParams.put("keyword", keyword);
+        filterParams.put("date", date);
+        model.addAttribute("paginationQuery", PaginationUtil.queryString(filterParams));
 
         return "public/movies";
     }
