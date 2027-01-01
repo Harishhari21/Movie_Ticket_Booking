@@ -69,7 +69,7 @@ public class UserBookingController {
         model.addAttribute("categories", categories);
         model.addAttribute("currentUserId", currentUserId);
         model.addAttribute("seatSelectionRequest", new SeatSelectionRequest());
-        model.addAttribute("cities", cityService.getCitiesWithActiveShows());
+        model.addAttribute("cities", cityService.getAllActiveCities());
 
         return "user/seat-selection";
     }
@@ -105,7 +105,7 @@ public class UserBookingController {
         BookingResponseDto booking = bookingService.getBookingResponseDto(bookingId);
 
         model.addAttribute("booking", booking);
-        model.addAttribute("cities", cityService.getCitiesWithActiveShows());
+        model.addAttribute("cities", cityService.getAllActiveCities());
         return "user/booking-summary";
     }
 
@@ -122,7 +122,7 @@ public class UserBookingController {
 
         model.addAttribute("booking", booking);
         model.addAttribute("paymentRequest", paymentRequest);
-        model.addAttribute("cities", cityService.getCitiesWithActiveShows());
+        model.addAttribute("cities", cityService.getAllActiveCities());
         return "user/payment";
     }
 
@@ -175,7 +175,7 @@ public class UserBookingController {
     public String showTicket(@PathVariable("bookingId") Long bookingId, Model model, HttpSession session) {
         BookingResponseDto booking = bookingService.getBookingResponseDto(bookingId);
         model.addAttribute("booking", booking);
-        model.addAttribute("cities", cityService.getCitiesWithActiveShows());
+        model.addAttribute("cities", cityService.getAllActiveCities());
         return "user/ticket";
     }
 }

@@ -21,6 +21,6 @@ public class GlobalModelAdvice {
 
     @ModelAttribute("cities")
     public List<City> cities() {
-        return cityService.getCitiesWithActiveShows();
+        return cityService.getAllActiveCities();
     }
 }
