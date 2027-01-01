@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.LocalDate;
+import java.util.Arrays;
 
 @Controller
 @RequestMapping("/admin")
@@ -49,6 +50,7 @@ public class AdminBookingController {
                                @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
                                @RequestParam(value = "page", defaultValue = "0") int page,
                                Model model) {
+        if (status != BookingStatus.CONFIRMED && status != BookingStatus.FAILED) status = null;
         String normalizedPeriod = BookingPeriodUtil.normalize(period);
         LocalDate[] range = BookingPeriodUtil.resolve(normalizedPeriod, startDate, endDate);
         BookingSummaryDto summary = bookingService.getAdminBookings(
@@ -62,7 +64,8 @@ public class AdminBookingController {
         model.addAttribute("movies", movieService.getAllMovies());
         model.addAttribute("theatres", theatreService.getAllTheatres());
         model.addAttribute("screens", screenService.getAllScreens());
-        model.addAttribute("statuses", BookingStatus.values());
+        model.addAttribute("statuses", Arrays.stream(BookingStatus.values())
+                .filter(s -> s == BookingStatus.CONFIRMED || s == BookingStatus.FAILED).toArray(BookingStatus[]::new));
         model.addAttribute("keyword", keyword);
         model.addAttribute("movieId", movieId);
         model.addAttribute("theatreId", theatreId);

@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.LocalDate;
+import java.util.Arrays;
 
 @Controller
 @RequestMapping("/vendor")
@@ -83,6 +84,7 @@ public class VendorBookingController {
         // Only this vendor's theatres are offered; the service query also
         // restricts results to the vendor, so a foreign theatreId yields none.
         model.addAttribute("vendor", vendor);
+        if (status != BookingStatus.CONFIRMED && status != BookingStatus.FAILED) status = null;
         String normalizedPeriod = BookingPeriodUtil.normalize(period);
         LocalDate[] range = BookingPeriodUtil.resolve(normalizedPeriod, startDate, endDate);
         BookingSummaryDto summary = bookingService.getVendorBookingsFiltered(
@@ -96,7 +98,8 @@ public class VendorBookingController {
         model.addAttribute("movies", movieService.getAllMovies());
         model.addAttribute("theatres", theatreService.getTheatresByVendor(vendor.getId()));
         model.addAttribute("screens", screenService.getScreensByVendor(vendor.getId()));
-        model.addAttribute("statuses", BookingStatus.values());
+        model.addAttribute("statuses", Arrays.stream(BookingStatus.values())
+                .filter(s -> s == BookingStatus.CONFIRMED || s == BookingStatus.FAILED).toArray(BookingStatus[]::new));
         model.addAttribute("keyword", keyword);
         model.addAttribute("movieId", movieId);
         model.addAttribute("theatreId", theatreId);
