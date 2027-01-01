@@ -171,15 +171,8 @@
                         <li class="nav-item me-2">
                             <a class="btn btn-sm btn-outline-light" th:href="@{/login}">Login</a>
                         </li>
-                        <li class="nav-item dropdown">
-                            <a class="btn btn-sm btn-danger dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                                Register
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end shadow">
-                                <li><a class="dropdown-item" th:href="@{/register}"><i class="bi bi-person-fill me-2"></i> User Register</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" th:href="@{/vendor/register}"><i class="bi bi-building-gear me-2"></i> Cinema Partner / Vendor</a></li>
-                            </ul>
+                        <li class="nav-item">
+                            <a class="btn btn-sm btn-danger" th:href="@{/register}">Register</a>
                         </li>
                     </th:block>
 
