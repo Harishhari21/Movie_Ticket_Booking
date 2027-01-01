@@ -46,14 +46,14 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     @Query("""
 SELECT b FROM Booking b WHERE (:vendorId IS NULL OR b.show.theatre.vendor.id = :vendorId)
-              AND (:keyword IS NULL OR LOWER(b.user.fullName) LIKE LOWER(CONCAT('%', CAST(:keyword AS string), '%'))
+              AND (CAST(:keyword AS string) IS NULL OR LOWER(b.user.fullName) LIKE LOWER(CONCAT('%', CAST(:keyword AS string), '%'))
                    OR LOWER(b.user.email) LIKE LOWER(CONCAT('%', CAST(:keyword AS string), '%')))
               AND (:movieId IS NULL OR b.show.movie.id = :movieId)
               AND (:theatreId IS NULL OR b.show.theatre.id = :theatreId)
               AND (:screenId IS NULL OR b.show.screen.id = :screenId)
               AND (:status IS NULL OR b.bookingStatus = :status)
-              AND (:startDateTime IS NULL OR b.bookingDate >= :startDateTime)
-              AND (:endDateTime IS NULL OR b.bookingDate < :endDateTime) ORDER BY b.bookingDate DESC""")
+              AND (CAST(:startDateTime AS timestamp) IS NULL OR b.bookingDate >= :startDateTime)
+              AND (CAST(:endDateTime AS timestamp) IS NULL OR b.bookingDate < :endDateTime) ORDER BY b.bookingDate DESC""")
     Page<Booking> searchBookings(@Param("vendorId") Long vendorId,
             @Param("keyword") String keyword,
             @Param("movieId") Long movieId,
@@ -66,14 +66,14 @@ SELECT b FROM Booking b WHERE (:vendorId IS NULL OR b.show.theatre.vendor.id = :
 
     @Query("""
 SELECT COUNT(b), COALESCE(SUM(b.totalSeats), 0), COALESCE(SUM(b.totalAmount), 0) FROM Booking b WHERE (:vendorId IS NULL OR b.show.theatre.vendor.id = :vendorId)
-              AND (:keyword IS NULL OR LOWER(b.user.fullName) LIKE LOWER(CONCAT('%', CAST(:keyword AS string), '%'))
+              AND (CAST(:keyword AS string) IS NULL OR LOWER(b.user.fullName) LIKE LOWER(CONCAT('%', CAST(:keyword AS string), '%'))
                    OR LOWER(b.user.email) LIKE LOWER(CONCAT('%', CAST(:keyword AS string), '%')))
               AND (:movieId IS NULL OR b.show.movie.id = :movieId)
               AND (:theatreId IS NULL OR b.show.theatre.id = :theatreId)
               AND (:screenId IS NULL OR b.show.screen.id = :screenId)
               AND (:status IS NULL OR b.bookingStatus = :status)
-              AND (:startDateTime IS NULL OR b.bookingDate >= :startDateTime)
-              AND (:endDateTime IS NULL OR b.bookingDate < :endDateTime)""")
+              AND (CAST(:startDateTime AS timestamp) IS NULL OR b.bookingDate >= :startDateTime)
+              AND (CAST(:endDateTime AS timestamp) IS NULL OR b.bookingDate < :endDateTime)""")
     List<Object[]> summarizeBookings(@Param("vendorId") Long vendorId,
             @Param("keyword") String keyword,
             @Param("movieId") Long movieId,
@@ -85,14 +85,14 @@ SELECT COUNT(b), COALESCE(SUM(b.totalSeats), 0), COALESCE(SUM(b.totalAmount), 0)
 
     @Query("""
 SELECT COALESCE(SUM(b.totalAmount), 0) FROM Booking b WHERE (:vendorId IS NULL OR b.show.theatre.vendor.id = :vendorId)
-              AND (:keyword IS NULL OR LOWER(b.user.fullName) LIKE LOWER(CONCAT('%', CAST(:keyword AS string), '%'))
+              AND (CAST(:keyword AS string) IS NULL OR LOWER(b.user.fullName) LIKE LOWER(CONCAT('%', CAST(:keyword AS string), '%'))
                    OR LOWER(b.user.email) LIKE LOWER(CONCAT('%', CAST(:keyword AS string), '%')))
               AND (:movieId IS NULL OR b.show.movie.id = :movieId)
               AND (:theatreId IS NULL OR b.show.theatre.id = :theatreId)
               AND (:screenId IS NULL OR b.show.screen.id = :screenId)
               AND (:status IS NULL OR b.bookingStatus = :status)
-              AND (:startDateTime IS NULL OR b.bookingDate >= :startDateTime)
-              AND (:endDateTime IS NULL OR b.bookingDate < :endDateTime) AND b.bookingStatus = 'CONFIRMED'""")
+              AND (CAST(:startDateTime AS timestamp) IS NULL OR b.bookingDate >= :startDateTime)
+              AND (CAST(:endDateTime AS timestamp) IS NULL OR b.bookingDate < :endDateTime) AND b.bookingStatus = 'CONFIRMED'""")
     BigDecimal sumConfirmedAmount(@Param("vendorId") Long vendorId,
             @Param("keyword") String keyword,
             @Param("movieId") Long movieId,
