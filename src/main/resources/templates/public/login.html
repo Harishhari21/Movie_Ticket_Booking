@@ -30,10 +30,7 @@
                             </div>
 
                             <div class="mb-4">
-                                <div class="d-flex justify-content-between">
-                                    <label class="form-label small fw-bold">Password</label>
-                                    <a th:href="@{/forgot-password}" class="small text-danger fw-bold">Forgot Password?</a>
-                                </div>
+                                <label class="form-label small fw-bold">Password</label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
                                     <input type="password" th:field="*{password}" id="login-password" class="form-control" placeholder="••••••••" required>
@@ -42,6 +39,9 @@
                                     </button>
                                 </div>
                                 <div class="text-danger small mt-1" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                                <div class="text-end mt-2">
+                                    <a th:href="@{/forgot-password}" class="small text-danger fw-bold">Forgot Password?</a>
+                                </div>
                             </div>
 
                             <button type="submit" class="btn btn-danger w-100 py-2 rounded-pill fw-bold mb-4 shadow-sm">
