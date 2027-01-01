@@ -44,14 +44,10 @@ public class PublicMovieController {
         if (activeCities.isEmpty()) {
             return null;
         }
-        UserSessionDto user = (UserSessionDto) session.getAttribute(AuthInterceptor.SESSION_USER_KEY);
-        City defaultCity = activeCities.get(0);
-        if (user != null && user.getSelectedCity() != null) {
-            defaultCity = activeCities.stream()
-                    .filter(c -> c.getCityName().equalsIgnoreCase(user.getSelectedCity().trim()))
-                    .findFirst()
-                    .orElse(defaultCity);
-        }
+        City defaultCity = activeCities.stream()
+                .filter(c -> c.getCityName().equalsIgnoreCase("Hyderabad"))
+                .findFirst()
+                .orElse(activeCities.get(0));
         session.setAttribute("SELECTED_CITY_ID", defaultCity.getId());
         session.setAttribute("SELECTED_CITY_NAME", defaultCity.getCityName());
         return defaultCity.getId();
@@ -63,6 +59,7 @@ public class PublicMovieController {
                                @RequestParam(value = "languageId", required = false) Long languageId,
                                @RequestParam(value = "genreId", required = false) Long genreId,
                                @RequestParam(value = "keyword", required = false) String keyword,
+                               @RequestParam(value = "reset", required = false) Boolean reset,
                                Model model,
                                HttpSession session) {
         if (status == MovieStatus.INACTIVE) {
@@ -71,9 +68,20 @@ public class PublicMovieController {
         List<City> activeCities = cityService.getAllActiveCities();
         Long sessionCityId = resolveSessionCityId(session, activeCities);
 
-        // Default to the user's selected city; cityId=0 explicitly means "All Cities"
+        // Default Hyderabad; cityId=0 explicitly means "All Cities"; reset returns to Hyderabad
         Long effectiveCityId;
-        if (cityId == null) {
+        if (Boolean.TRUE.equals(reset)) {
+            City hyderabad = activeCities.stream()
+                    .filter(c -> c.getCityName().equalsIgnoreCase("Hyderabad"))
+                    .findFirst().orElse(null);
+            effectiveCityId = (hyderabad != null) ? hyderabad.getId() : sessionCityId;
+            if (hyderabad != null) {
+                session.setAttribute("SELECTED_CITY_ID", hyderabad.getId());
+                session.setAttribute("SELECTED_CITY_NAME", hyderabad.getCityName());
+                session.removeAttribute("SELECTED_CITY_MANUAL");
+            }
+            status = null; languageId = null; genreId = null; keyword = null;
+        } else if (cityId == null) {
             effectiveCityId = sessionCityId;
         } else if (cityId == 0L) {
             effectiveCityId = null;

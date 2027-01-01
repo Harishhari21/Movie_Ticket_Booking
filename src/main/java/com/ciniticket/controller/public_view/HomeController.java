@@ -41,14 +41,10 @@ public class HomeController {
         String selectedCityName = (String) session.getAttribute("SELECTED_CITY_NAME");
 
         if (selectedCityId == null && !cities.isEmpty()) {
-            UserSessionDto user = (UserSessionDto) session.getAttribute(AuthInterceptor.SESSION_USER_KEY);
-            City defaultCity = cities.get(0);
-            if (user != null && user.getSelectedCity() != null) {
-                defaultCity = cities.stream()
-                        .filter(c -> c.getCityName().equalsIgnoreCase(user.getSelectedCity().trim()))
-                        .findFirst()
-                        .orElse(defaultCity);
-            }
+            City defaultCity = cities.stream()
+                    .filter(c -> c.getCityName().equalsIgnoreCase("Hyderabad"))
+                    .findFirst()
+                    .orElse(cities.get(0));
             selectedCityId = defaultCity.getId();
             selectedCityName = defaultCity.getCityName();
             session.setAttribute("SELECTED_CITY_ID", selectedCityId);

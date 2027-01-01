@@ -88,10 +88,10 @@ public class AuthController {
             UserSessionDto userSession = userService.authenticate(loginDto);
             session.setAttribute(AuthInterceptor.SESSION_USER_KEY, userSession);
 
-            // Sync session city to the user's registered city unless user explicitly chose one manually
-            if (session.getAttribute("SELECTED_CITY_MANUAL") == null && userSession.getSelectedCity() != null) {
+            // Default session city to Hyderabad unless user explicitly chose one manually
+            if (session.getAttribute("SELECTED_CITY_MANUAL") == null) {
                 cityService.getAllActiveCities().stream()
-                        .filter(c -> c.getCityName().equalsIgnoreCase(userSession.getSelectedCity().trim()))
+                        .filter(c -> c.getCityName().equalsIgnoreCase("Hyderabad"))
                         .findFirst()
                         .ifPresent(c -> {
                             session.setAttribute("SELECTED_CITY_ID", c.getId());
