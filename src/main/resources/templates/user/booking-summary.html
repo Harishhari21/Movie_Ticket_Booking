@@ -32,7 +32,7 @@
                             </div>
                             <div class="col-md-6">
                                 <h6 class="text-muted small text-uppercase fw-bold">Showtime & Date</h6>
-                                <p class="fw-bold text-danger mb-1" th:text="${#temporals.format(booking.showStartTime, 'hh:mm a')}">10:00 AM</p>
+                                <p class="fw-bold text-danger mb-1" th:text="${#strings.toUpperCase(#temporals.format(booking.showStartTime, 'h:mm a'))}">10:00 AM</p>
                                 <p class="text-secondary small mb-0" th:text="${#temporals.format(booking.showDate, 'EEEE, dd MMMM yyyy')}">Monday, 31 August 2026</p>
                             </div>
                         </div>

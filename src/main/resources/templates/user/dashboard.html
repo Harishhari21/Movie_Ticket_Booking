@@ -52,7 +52,7 @@
                                         <i class="bi bi-building me-1"></i> <span th:text="${b.theatreName}">Theatre</span> &bull; <span th:text="${b.screenName}">Screen</span>
                                     </p>
                                     <p class="text-danger small fw-semibold mb-0">
-                                        <i class="bi bi-calendar3 me-1"></i> <span th:text="${#temporals.format(b.showDate, 'dd MMM yyyy')}">Date</span> at <span th:text="${#temporals.format(b.showStartTime, 'hh:mm a')}">Time</span>
+                                        <i class="bi bi-calendar3 me-1"></i> <span th:text="${#temporals.format(b.showDate, 'dd MMM yyyy')}">Date</span> at <span th:text="${#strings.toUpperCase(#temporals.format(b.showStartTime, 'h:mm a'))}">Time</span>
                                     </p>
                                 </div>
                                 <div class="col-md-5 text-md-end">

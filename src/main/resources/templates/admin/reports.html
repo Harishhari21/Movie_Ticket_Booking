@@ -301,7 +301,7 @@
                             <tbody>
                                 <tr th:each="b : ${report.transactions}">
                                     <td class="font-monospace text-dark fw-bold" th:text="${b.bookingNumber}">CINI-BK-1001</td>
-                                    <td class="text-muted small text-nowrap" th:text="${#temporals.format(b.bookingTime, 'dd MMM yyyy, hh:mm a')}">31 Aug 2026</td>
+                                    <td class="text-muted small text-nowrap" th:text="${#temporals.format(b.bookingTime, 'dd MMM yyyy') + ', ' + #strings.toUpperCase(#temporals.format(b.bookingTime, 'h:mm a'))}">31 Aug 2026</td>
                                     <td class="fw-semibold text-dark" th:text="${b.movieTitle}">Movie</td>
                                     <td><span th:text="${b.theatreName}">Theatre</span> (<span th:text="${b.cityName}">City</span>)</td>
                                     <td class="fw-bold" th:text="${b.totalSeats}">2</td>

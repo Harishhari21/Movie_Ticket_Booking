@@ -18,7 +18,7 @@
                         <i class="bi bi-building me-1"></i> <span th:text="${show.theatre.theatreName}">Theatre</span> &bull;
                         <i class="bi bi-display me-1"></i> <span class="fw-semibold text-primary" th:text="${show.screen.screenName}">Screen 1</span> &bull;
                         <span class="badge bg-secondary" th:text="${show.screen.screenType.displayName}">2D</span> &bull;
-                        <span class="fw-semibold text-danger" th:text="${#temporals.format(show.startTime, 'hh:mm a')}">10:00 AM</span>
+                        <span class="fw-semibold text-danger" th:text="${#strings.toUpperCase(#temporals.format(show.startTime, 'h:mm a'))}">10:00 AM</span>
                         (<span th:text="${#temporals.format(show.showDate, 'EEE, dd MMM yyyy')}">Date</span>)
                     </div>
                 </div>

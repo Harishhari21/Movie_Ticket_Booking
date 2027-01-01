@@ -17,7 +17,7 @@
                     </div>
                 </div>
                 <div class="text-md-end">
-                    <div class="fw-bold text-danger fs-5" th:text="${#temporals.format(show.startTime, 'hh:mm a')}">10:00 AM</div>
+                    <div class="fw-bold text-danger fs-5" th:text="${#strings.toUpperCase(#temporals.format(show.startTime, 'h:mm a'))}">10:00 AM</div>
                     <div class="text-muted small" th:text="${#temporals.format(show.showDate, 'EEEE, dd MMMM yyyy')}">Monday, 31 Aug 2026</div>
                 </div>
             </div>

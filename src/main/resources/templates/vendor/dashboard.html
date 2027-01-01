@@ -94,7 +94,7 @@
                                         <span class="badge bg-light text-dark border" th:text="${s.screen.screenName}">Audi 1</span>
                                     </td>
                                     <td>
-                                        <span class="text-danger fw-bold" th:text="${#temporals.format(s.startTime, 'hh:mm a')}">10:00 AM</span>
+                                        <span class="text-danger fw-bold" th:text="${#strings.toUpperCase(#temporals.format(s.startTime, 'h:mm a'))}">10:00 AM</span>
                                         <span class="text-muted d-block very-small" th:text="${#temporals.format(s.showDate, 'dd MMM')}">31 Aug</span>
                                     </td>
                                     <td>

@@ -81,7 +81,7 @@
                                     </div>
                                     <div class="col-6">
                                         <span class="text-muted small d-block">Show Time:</span>
-                                        <b class="text-danger fs-5" th:text="${#temporals.format(booking.showStartTime, 'hh:mm a')}">10:00 AM</b>
+                                        <b class="text-danger fs-5" th:text="${#strings.toUpperCase(#temporals.format(booking.showStartTime, 'h:mm a'))}">10:00 AM</b>
                                     </div>
                                 </div>
 

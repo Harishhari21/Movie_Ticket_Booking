@@ -63,6 +63,10 @@ public class BookingServiceImpl implements BookingService {
 
         Show show = showService.getShowById(showId);
 
+        if (!show.isActive() || !LocalDateTime.now().isBefore(show.getStartTime())) {
+            throw new IllegalStateException("This show has already started. Please choose another show time.");
+        }
+
         // 1. Lock the selected seats (Handles concurrency + pessimistic row locks)
         List<ShowSeat> lockedSeats = seatLockService.lockSeats(showId, showSeatIds, userId);
 

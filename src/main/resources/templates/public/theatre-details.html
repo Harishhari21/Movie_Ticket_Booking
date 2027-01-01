@@ -82,7 +82,7 @@
                                 <div th:each="show : ${entry.value}" class="text-center">
                                     <a th:href="@{'/booking/seat-selection/' + ${show.id}}"
                                        class="btn btn-outline-success px-4 py-2 rounded-3 fw-bold d-flex flex-column align-items-center shadow-sm">
-                                        <span class="fs-6" th:text="${#temporals.format(show.startTime, 'hh:mm a')}">10:30 AM</span>
+                                        <span class="fs-6" th:text="${#strings.toUpperCase(#temporals.format(show.startTime, 'h:mm a'))}">10:30 AM</span>
                                         <span class="badge bg-success bg-opacity-10 text-success small mt-1" th:text="${show.screen.screenType.displayName}">IMAX</span>
                                     </a>
                                     <span class="text-muted very-small d-block mt-1" th:text="${show.screen.screenName}">Screen 1</span>

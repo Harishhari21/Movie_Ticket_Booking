@@ -40,8 +40,14 @@ public class UserBookingController {
     private CityService cityService;
 
     @GetMapping("/booking/seat-selection/{showId}")
-    public String showSeatSelectionPage(@PathVariable("showId") Long showId, Model model, HttpSession session) {
+    public String showSeatSelectionPage(@PathVariable("showId") Long showId, Model model, HttpSession session,
+                                        RedirectAttributes redirectAttributes) {
         Show show = showService.getShowById(showId);
+        if (!show.isActive() || !java.time.LocalDateTime.now().isBefore(show.getStartTime())) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "This show has already started. Please choose another show time.");
+            return "redirect:/movie/" + show.getMovie().getId();
+        }
         List<ShowSeat> showSeats = showService.getShowSeats(showId);
 
         // Group seats by Row for clean cinema grid rendering
